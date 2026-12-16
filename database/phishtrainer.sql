@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS learning_modules (
  short_description VARCHAR(500) NULL,
  learning_content LONGTEXT NOT NULL,
  youtube_url VARCHAR(500) NULL,
+ youtube_url_hindi VARCHAR(500) NULL,
  estimated_minutes SMALLINT UNSIGNED NULL,
  visibility ENUM('public','registered') NOT NULL DEFAULT 'public',
  status ENUM('draft','published','archived') NOT NULL DEFAULT 'draft',
@@ -36,6 +37,9 @@ CREATE TABLE IF NOT EXISTS module_progress (
  user_id BIGINT UNSIGNED NOT NULL,
  module_id BIGINT UNSIGNED NOT NULL,
  progress_status ENUM('not_started','in_progress','completed') NOT NULL DEFAULT 'not_started',
+ video_completed TINYINT(1) NOT NULL DEFAULT 0,
+ video_watched_seconds INT UNSIGNED NOT NULL DEFAULT 0,
+ video_duration_seconds INT UNSIGNED NOT NULL DEFAULT 0,
  started_at DATETIME NULL,
  completed_at DATETIME NULL,
  last_accessed_at DATETIME NULL,
@@ -128,11 +132,22 @@ CREATE TABLE IF NOT EXISTS notifications (
  notification_type ENUM('module_reminder','campaign_assigned','campaign_deadline','completion','account') NOT NULL,
  subject VARCHAR(200) NOT NULL,
  message TEXT NOT NULL,
+ is_read TINYINT(1) NOT NULL DEFAULT 0,
  scheduled_at DATETIME NULL,
  sent_at DATETIME NULL,
  delivery_status ENUM('queued','sent','failed') NOT NULL DEFAULT 'queued',
  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
  CONSTRAINT fk_notification_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS password_resets (
+ reset_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ user_id BIGINT UNSIGNED NOT NULL,
+ token VARCHAR(128) NOT NULL UNIQUE,
+ expires_at DATETIME NOT NULL,
+ used_at DATETIME NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_reset_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS user_reports (
@@ -157,3 +172,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
  CONSTRAINT fk_audit_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
+USE phishtrainer;
+
+SELECT user_id, name, email, role, account_status FROM users;
+select * from users;
