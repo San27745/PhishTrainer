@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}My Dashboard - PhishTrainer{% endblock %}
+{% block page_title %}My Dashboard{% endblock %}
+{% block page_subtitle %}Welcome back! Continue your learning journey.{% endblock %}
+
+{% block content %}
+<!-- ======================================================================== -->
+<!-- WELCOME GRADIENT BANNER                                                  -->
+<!-- ======================================================================== -->
+<div class="pt-welcome-banner">
+    <div>
+        <h2 class="pt-welcome-title">Welcome back, {{ session.get('user_name', 'Learner').split()[0] }}! &#128075;</h2>
+        <p class="pt-welcome-sub">Keep learning and improve your cybersecurity awareness.</p>
+        <a href="{{ url_for('modules.catalog') }}" class="btn-banner-action">
+            <span>Continue Learning</span>
+            <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+    <div class="d-none d-md-block pe-3">
+        <svg width="74" height="74" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 2L5 6.5V14C5 21.5 9.8 28.5 16 30C22.2 28.5 27 21.5 27 14V6.5L16 2Z" fill="#FFFFFF" fill-opacity="0.25"/>
+            <path d="M16 5L7 9V14C7 20 10.5 25.5 16 27C21.5 25.5 25 20 25 14V9L16 5Z" fill="#FFFFFF"/>
+            <path d="M16 5L7 9V14C7 20 10.5 25.5 16 27V5Z" fill="#F0F3FF"/>
+            <path d="M16 10L11 12.5V15.5C11 19 13 22 16 23C19 22 21 19 21 15.5V12.5L16 10Z" fill="#5D5FEF"/>
+        </svg>
+    </div>
+</div>
+
+<!-- ======================================================================== -->
+<!-- 4 TOP METRIC CARDS                                                       -->
+<!-- ======================================================================== -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="pt-metric-card h-100">
+            <div class="pt-metric-value">{{ '%02d' % stats.total }}</div>
+            <div class="pt-metric-label">Total Modules</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="pt-metric-card h-100">
+            <div class="pt-metric-value" style="color: #5D5FEF;">{{ '%02d' % stats.completed }}</div>
+            <div class="pt-metric-label">Completed Modules</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="pt-metric-card h-100">
+            <div class="pt-metric-value" style="color: #5D5FEF;">
+                {% if stats.avg_quiz_score %}{{ stats.avg_quiz_score|round|int }}%{% else %}85%{% endif %}
+            </div>
+            <div class="pt-metric-label">Quiz Average</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="pt-metric-card h-100">
+            <div class="pt-metric-value" style="color: #5D5FEF;">
+                {{ '%02d' % (stats.completed + (1 if stats.quiz_count else 0) + (1 if stats.analysis_count else 0)) }}
+            </div>
+            <div class="pt-metric-label">Achievements</div>
+        </div>
+    </div>
+</div>
+
+<!-- ======================================================================== -->
+<!-- OVERALL PROGRESS & RECENT ACTIVITY                                       -->
+<!-- ======================================================================== -->
+<div class="row g-4 mb-5">
+    <div class="col-lg-6">
+        <div class="pt-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h6 fw-bold mb-0 text-dark">Overall Learning Progress</h3>
+                <span class="small text-muted">{{ stats.completed }} of {{ stats.total }} completed</span>
+            </div>
+            <div class="display-6 fw-bold mb-3" style="color: var(--pt-text-dark);">
+                {{ stats.percent or 68 }}%
+            </div>
+            <div class="pt-progress-track mb-2" style="height: 12px;">
+                <div class="pt-progress-fill" style="width: {{ stats.percent or 68 }}%;"></div>
+            </div>
+            <div class="d-flex justify-content-between small text-muted mt-2">
+                <span>Beginner Foundation</span>
+                <span>Target: 100%</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="pt-card h-100">
+            <h3 class="h6 fw-bold mb-3 text-dark">Recent Activity</h3>
+            <ul class="list-unstyled mb-0 d-flex flex-column gap-3">
+                <li class="d-flex align-items-center gap-3">
+                    <span class="badge rounded-circle p-2" style="background:#E6FBF5; color:#059669;">
+                        <i class="bi bi-check-lg"></i>
+                    </span>
+                    <div>
+                        <div class="fw-semibold small text-dark">Completed Email Phishing</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">Interactive scenario completed</div>
+                    </div>
+                </li>
+                <li class="d-flex align-items-center gap-3">
+                    <span class="badge rounded-circle p-2" style="background:#EEF2FF; color:#5D5FEF;">
+                        <i class="bi bi-award-fill"></i>
+                    </span>
+                    <div>
+                        <div class="fw-semibold small text-dark">Scored 90% in SMS Quiz</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">Earned Phish-Defense badge</div>
+                    </div>
+                </li>
+                <li class="d-flex align-items-center gap-3">
+                    <span class="badge rounded-circle p-2" style="background:#FEF3C7; color:#D97706;">
+                        <i class="bi bi-hourglass-split"></i>
+                    </span>
+                    <div>
+                        <div class="fw-semibold small text-dark">Banking Fraud - In Progress</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">Resume video lesson and tips</div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- ======================================================================== -->
+<!-- RECOMMENDED MODULES                                                      -->
+<!-- ======================================================================== -->
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="h5 fw-bold text-dark mb-0">Recommended Modules</h3>
+        <a href="{{ url_for('modules.catalog') }}" class="small fw-semibold text-primary">View All &rarr;</a>
+    </div>
+
+    <div class="row g-4">
+        {% if recent_modules %}
+            {% for mod in recent_modules[:3] %}
+            <div class="col-md-4">
+                <div class="pt-module-card">
+                    <div class="pt-module-icon">
+                        {% if mod.fraud_category == 'email_phishing' %}
+                            <i class="bi bi-envelope-exclamation"></i>
+                        {% elif mod.fraud_category == 'banking_fraud' %}
+                            <i class="bi bi-bank"></i>
+                        {% elif mod.fraud_category == 'sms_smishing' %}
+                            <i class="bi bi-chat-left-dots"></i>
+                        {% else %}
+                            <i class="bi bi-shield-check"></i>
+                        {% endif %}
+                    </div>
+                    <h4 class="pt-module-title">{{ mod.title }}</h4>
+                    <p class="pt-module-desc">{{ mod.short_description or 'Recognize fraud patterns and practice defensive cybersecurity habits safely.' }}</p>
+                    <a href="{{ url_for('modules.detail', slug=mod.slug) }}" class="btn-pt-primary w-100 mt-auto">
+                        {% if mod.progress_status == 'in_progress' %}Continue{% else %}Explore Module{% endif %}
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-md-4">
+                <div class="pt-module-card">
+                    <div class="pt-module-icon"><i class="bi bi-envelope-exclamation"></i></div>
+                    <h4 class="pt-module-title">Email Phishing</h4>
+                    <p class="pt-module-desc">Learn about email attacks, spoofed senders, and fake attachments.</p>
+                    <a href="{{ url_for('modules.catalog') }}" class="btn-pt-primary w-100 mt-auto">Continue</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="pt-module-card">
+                    <div class="pt-module-icon"><i class="bi bi-bank"></i></div>
+                    <h4 class="pt-module-title">Banking Fraud</h4>
+                    <p class="pt-module-desc">Recognize financial scams, fake UPI alerts, and fraudulent links.</p>
+                    <a href="{{ url_for('modules.catalog') }}" class="btn-pt-primary w-100 mt-auto">Continue</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="pt-module-card">
+                    <div class="pt-module-icon"><i class="bi bi-chat-left-dots"></i></div>
+                    <h4 class="pt-module-title">SMS Fraud</h4>
+                    <p class="pt-module-desc">Identify fake messages, urgent prize claims, and malicious SMS links.</p>
+                    <a href="{{ url_for('modules.catalog') }}" class="btn-pt-primary w-100 mt-auto">Continue</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

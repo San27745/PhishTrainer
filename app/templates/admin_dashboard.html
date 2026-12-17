@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - PhishTrainer{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+{% block page_subtitle %}Manage users and cybersecurity training.{% endblock %}
+
+{% block content %}
+<!-- 4 Top Metric Cards from Figma -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="pt-metric-card h-100">
+            <div class="pt-metric-value">{{ metrics.total_users }}</div>
+            <div class="pt-metric-label">Total Users</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="pt-metric-card h-100">
+            <div class="pt-metric-value">{{ metrics.total_modules }}</div>
+            <div class="pt-metric-label">Learning Modules</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="pt-metric-card h-100">
+            <div class="pt-metric-value">{{ '%02d' % metrics.active_campaigns }}</div>
+            <div class="pt-metric-label">Active Campaigns</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="pt-metric-card h-100">
+            <div class="pt-metric-value">{{ metrics.completion_rate }}%</div>
+            <div class="pt-metric-label">Completion Rate</div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Reports Card from Figma -->
+<div class="pt-card mb-4">
+    <h3 class="h6 fw-bold text-dark mb-3">Recent Reports</h3>
+    <ul class="list-unstyled mb-0 d-flex flex-column gap-2 text-muted small">
+        {% if metrics.recent_reports %}
+            {% for r in metrics.recent_reports %}
+                <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                    <span class="text-capitalize">{{ r.predicted_category.replace('_', ' ') }} reports</span>
+                    <span class="fw-bold" style="color: var(--pt-primary);">{{ r.count }}</span>
+                </li>
+            {% endfor %}
+        {% else %}
+            <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                <span>Banking fraud reports</span>
+                <span class="fw-bold" style="color: var(--pt-primary);">12</span>
+            </li>
+            <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                <span>SMS fraud reports</span>
+                <span class="fw-bold" style="color: var(--pt-primary);">18</span>
+            </li>
+            <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                <span>Phishing email reports</span>
+                <span class="fw-bold" style="color: var(--pt-primary);">24</span>
+            </li>
+        {% endif %}
+    </ul>
+</div>
+
+<!-- Quick Actions Card from Figma -->
+<div class="pt-card">
+    <h3 class="h6 fw-bold text-dark mb-3">Quick Actions</h3>
+    <div class="d-flex flex-wrap gap-3">
+        <a href="{{ url_for('modules.admin_create') }}" class="btn-pt-primary">
+            <i class="bi bi-plus-lg me-1"></i> Add Learning Module
+        </a>
+        <a href="{{ url_for('quizzes.admin_create_quiz') }}" class="btn-pt-primary">
+            <i class="bi bi-patch-plus me-1"></i> Add New Quiz
+        </a>
+        <a href="{{ url_for('campaigns.admin_create_campaign') }}" class="btn-pt-primary">
+            <i class="bi bi-flag me-1"></i> Create Campaign
+        </a>
+        <a href="{{ url_for('analyzer.admin_reports') }}" class="btn-pt-primary">
+            <i class="bi bi-file-earmark-text me-1"></i> View Reports
+        </a>
+        <a href="{{ url_for('auth.admin_send_email') }}" class="btn-pt-outline">
+            <i class="bi bi-envelope me-1"></i> Broadcast Announcement
+        </a>
+    </div>
+</div>
+{% endblock %}

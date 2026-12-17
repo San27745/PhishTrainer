@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications - PhishTrainer{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+{% block page_subtitle %}Review your security bulletins, module reminders, and campaign updates.{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="pt-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pb-3 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <h3 class="h6 fw-bold text-dark mb-0">Notification Center</h3>
+                    {% if unread_count and unread_count > 0 %}
+                        <span class="badge bg-primary rounded-pill">{{ unread_count }} Unread</span>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <a href="{{ url_for('auth.notifications_list', filter='all') }}"
+                           class="btn {% if filter_mode != 'unread' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                            All
+                        </a>
+                        <a href="{{ url_for('auth.notifications_list', filter='unread') }}"
+                           class="btn {% if filter_mode == 'unread' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                            Unread ({{ unread_count or 0 }})
+                        </a>
+                    </div>
+
+                    {% if unread_count and unread_count > 0 %}
+                        <form method="POST" action="{{ url_for('auth.mark_all_notifications_read') }}" class="m-0">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn-pt-outline btn-sm py-1 px-3">
+                                <i class="bi bi-check2-all me-1"></i> Mark All Read
+                            </button>
+                        </form>
+                    {% endif %}
+
+                    {% if session.get('user_role') == 'admin' %}
+                        <a href="{{ url_for('auth.admin_send_email') }}" class="btn-pt-primary btn-sm py-1 px-3">
+                            <i class="bi bi-megaphone me-1"></i> Send Announcement
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if notifications %}
+                <div class="d-flex flex-column gap-3">
+                    {% for n in notifications %}
+                        <div class="p-3 rounded-3 border d-flex gap-3 align-items-start" style="background: {% if not n.is_read %}#EEF2FF{% else %}#FFFFFF{% endif %};">
+                            <div class="pt-module-icon flex-shrink-0" style="width: 40px; height: 40px; font-size: 1.1rem; margin-bottom: 0;">
+                                {% if n.notification_type == 'campaign_deadline' %}
+                                    <i class="bi bi-alarm"></i>
+                                {% elif n.notification_type == 'campaign_assigned' %}
+                                    <i class="bi bi-flag"></i>
+                                {% elif n.notification_type == 'completion' %}
+                                    <i class="bi bi-patch-check-fill"></i>
+                                {% elif n.notification_type == 'module_reminder' %}
+                                    <i class="bi bi-book"></i>
+                                {% else %}
+                                    <i class="bi bi-bell"></i>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-1">
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <span class="fw-bold small text-dark">{{ n.subject or 'System Notification' }}</span>
+                                        {% if not n.is_read %}
+                                            <span class="badge bg-primary" style="font-size: 0.65rem;">NEW</span>
+                                        {% endif %}
+                                        {% if n.delivery_status == 'failed' %}
+                                            <span class="badge bg-warning-subtle text-dark" style="font-size: 0.65rem;" title="In-app delivered; SMTP email failed">In-App Only</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="small text-muted">{{ n.created_at.strftime('%d %b %Y, %H:%M') }}</span>
+                                        {% if not n.is_read %}
+                                            <form method="POST" action="{{ url_for('auth.mark_notification_read', notification_id=n.notification_id, filter=filter_mode) }}" class="m-0">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.72rem;">
+                                                    Mark Read
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <p class="small text-muted mb-0">{{ n.message }}</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="mx-auto mb-3" style="width: 56px; height: 56px; height: 56px; border-radius: 50%; background: #EEF2FF; color: #5D5FEF; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                        <i class="bi bi-bell-slash"></i>
+                    </div>
+                    <h4 class="h6 fw-bold text-dark mb-1">
+                        {% if filter_mode == 'unread' %}No unread notifications{% else %}No notifications{% endif %}
+                    </h4>
+                    <p class="small text-muted mb-3">You are completely up to date with your training alerts.</p>
+                    {% if filter_mode == 'unread' %}
+                        <a href="{{ url_for('auth.notifications_list') }}" class="btn-pt-outline btn-sm">View All Notifications</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        {% if session.get('user_role') == 'admin' and admin_recent_logs %}
+        <div class="pt-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h6 fw-bold text-dark mb-0">Recent System Notification &amp; Email Dispatches</h3>
+                <a href="{{ url_for('campaigns.admin_campaigns') }}" class="small fw-semibold text-primary">Manage Campaigns &rarr;</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Recipient</th>
+                            <th>Subject</th>
+                            <th>Type</th>
+                            <th>Delivery</th>
+                            <th>Sent At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in admin_recent_logs %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold text-dark">{{ row.user_name }}</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">{{ row.user_email }}</div>
+                            </td>
+                            <td>{{ row.subject }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ row.notification_type }}</span></td>
+                            <td>
+                                {% if row.delivery_status == 'sent' %}
+                                    <span class="badge bg-success-subtle text-success">Sent</span>
+                                {% else %}
+                                    <span class="badge bg-danger-subtle text-danger">Email Failed</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-muted">{{ row.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

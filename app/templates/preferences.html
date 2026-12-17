@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile & Settings - PhishTrainer{% endblock %}
+{% block page_title %}Profile &amp; Settings{% endblock %}
+{% block page_subtitle %}Manage your personal account details, video language, password security, and notification preferences.{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Top Avatar Profile Card -->
+        <div class="pt-card text-center p-4 mb-4">
+            <div class="avatar-circle mx-auto mb-3" style="width: 72px; height: 72px; font-size: 1.6rem; background: var(--pt-teal);">
+                {% set display_name = (user_data.name if user_data else session.get('user_name', 'User')) %}
+                {% set names = display_name.split() %}
+                {{ names[0][0]|upper }}{% if names|length > 1 %}{{ names[1][0]|upper }}{% endif %}
+            </div>
+            <h2 class="h5 fw-bold text-dark mb-1">{{ display_name }}</h2>
+            <div class="small text-muted">
+                {% if session.get('user_role') == 'admin' %}Administrator{% else %}Student Account{% endif %}
+                {% if user_data and user_data.email %} &bull; {{ user_data.email }}{% endif %}
+            </div>
+        </div>
+
+        <!-- Personal Information Card -->
+        <div class="pt-card p-4 mb-4">
+            <h3 class="h6 fw-bold text-dark mb-3">Personal Information</h3>
+            <form method="POST" action="{{ request.path }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action_type" value="personal_info">
+
+                <div class="mb-3">
+                    <label for="profileName" class="form-label-pt">Full Name</label>
+                    <input type="text" id="profileName" name="name" class="form-control-pt"
+                           value="{{ user_data.name if user_data else session.get('user_name', '') }}" required minlength="2" maxlength="100">
+                </div>
+
+                <div class="mb-3">
+                    <label for="profileEmail" class="form-label-pt">Email Address</label>
+                    <input type="email" id="profileEmail" class="form-control-pt bg-light"
+                           value="{{ user_data.email if user_data else '' }}" readonly disabled>
+                    <div class="small text-muted mt-1">Email address is permanently bound to your account.</div>
+                </div>
+
+                <button type="submit" class="btn-pt-primary">
+                    Save Changes
+                </button>
+            </form>
+        </div>
+
+        <!-- Change Password Card -->
+        <div class="pt-card p-4 mb-4">
+            <h3 class="h6 fw-bold text-dark mb-1">Password &amp; Security</h3>
+            <p class="small text-muted mb-3">Update your account password (minimum 6 characters).</p>
+            <form method="POST" action="{{ request.path }}" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action_type" value="change_password">
+
+                <div class="mb-3">
+                    <label for="currentPassword" class="form-label-pt">Current Password</label>
+                    <div class="pt-password-wrapper">
+                        <input type="password" id="currentPassword" name="current_password"
+                               class="form-control-pt pt-password-input {% if password_errors and password_errors.get('current_password') %}is-invalid{% endif %}"
+                               placeholder="Enter current password" required>
+                        <button type="button" class="toggle-password pt-password-toggle" data-target="currentPassword"
+                                aria-label="Show password" title="Show password"></button>
+                    </div>
+                    {% if password_errors and password_errors.get('current_password') %}
+                        <div class="invalid-feedback d-block">{{ password_errors.get('current_password') }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="newPassword" class="form-label-pt">New Password (min. 6 chars)</label>
+                        <div class="pt-password-wrapper">
+                            <input type="password" id="newPassword" name="new_password"
+                                   class="form-control-pt pt-password-input {% if password_errors and password_errors.get('new_password') %}is-invalid{% endif %}"
+                                   placeholder="Enter new password" minlength="6" required>
+                            <button type="button" class="toggle-password pt-password-toggle" data-target="newPassword"
+                                    aria-label="Show password" title="Show password"></button>
+                        </div>
+                        {% if password_errors and password_errors.get('new_password') %}
+                            <div class="invalid-feedback d-block">{{ password_errors.get('new_password') }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="confirmNewPassword" class="form-label-pt">Confirm New Password</label>
+                        <div class="pt-password-wrapper">
+                            <input type="password" id="confirmNewPassword" name="confirm_new_password"
+                                   class="form-control-pt pt-password-input {% if password_errors and password_errors.get('confirm_new_password') %}is-invalid{% endif %}"
+                                   placeholder="Confirm new password" minlength="6" required>
+                            <button type="button" class="toggle-password pt-password-toggle" data-target="confirmNewPassword"
+                                    aria-label="Show password" title="Show password"></button>
+                        </div>
+                        {% if password_errors and password_errors.get('confirm_new_password') %}
+                            <div class="invalid-feedback d-block">{{ password_errors.get('confirm_new_password') }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-pt-outline">
+                    <i class="bi bi-shield-lock me-1"></i> Update Password
+                </button>
+            </form>
+        </div>
+
+        <!-- Learning Language & Email Preferences Card -->
+        <div class="pt-card p-4 mb-4">
+            <h3 class="h6 fw-bold text-dark mb-3">Learning Language &amp; Email Preferences</h3>
+            <form method="POST" action="{{ request.path }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action_type" value="email_preferences">
+
+                <div class="mb-4 pb-3 border-bottom">
+                    <label for="preferredLanguage" class="form-label-pt">Default Module Video &amp; Subtitle Language</label>
+                    <select id="preferredLanguage" name="preferred_language" class="form-control-pt" style="max-width: 300px;">
+                        <option value="en" {% if not prefs or prefs.get('preferred_language', 'en') == 'en' %}selected{% endif %}>English (with Subtitles)</option>
+                        <option value="hi" {% if prefs and prefs.get('preferred_language') == 'hi' %}selected{% endif %}>हिन्दी / Hindi (with Subtitles)</option>
+                    </select>
+                    <div class="small text-muted mt-1">You can still switch between English and Hindi anytime inside any module video.</div>
+                </div>
+
+                <div class="d-flex flex-column gap-3 mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="module_reminders" id="pref_modules" value="1"
+                               {% if prefs and prefs.module_reminders %}checked{% endif %}>
+                        <label class="form-check-label fw-semibold text-dark small" for="pref_modules">
+                            Module Reminders
+                        </label>
+                        <div class="text-muted" style="font-size: 0.75rem;">Receive reminders for incomplete training modules.</div>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="campaign_notifications" id="pref_campaigns" value="1"
+                               {% if prefs and prefs.campaign_notifications %}checked{% endif %}>
+                        <label class="form-check-label fw-semibold text-dark small" for="pref_campaigns">
+                            Campaign Notifications
+                        </label>
+                        <div class="text-muted" style="font-size: 0.75rem;">Get notified when enrolled into training campaigns and upcoming deadlines.</div>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="new_module_announcements" id="pref_announcements" value="1"
+                               {% if prefs and prefs.new_module_announcements %}checked{% endif %}>
+                        <label class="form-check-label fw-semibold text-dark small" for="pref_announcements">
+                            Learning Announcements
+                        </label>
+                        <div class="text-muted" style="font-size: 0.75rem;">New updates and security awareness bulletins.</div>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="recommendations" id="pref_recommendations" value="1"
+                               {% if prefs and prefs.recommendations %}checked{% endif %}>
+                        <label class="form-check-label fw-semibold text-dark small" for="pref_recommendations">
+                            Quiz Recommendations
+                        </label>
+                        <div class="text-muted" style="font-size: 0.75rem;">Personalized knowledge checks tailored to your performance.</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-pt-primary">
+                    Save Preferences
+                </button>
+            </form>
+        </div>
+
+        {% if session.get('user_role') == 'admin' %}
+        <!-- Admin SMTP Email Diagnostics Card -->
+        <div class="pt-card p-4 mb-4">
+            <h3 class="h6 fw-bold text-dark mb-1">Real-Time Email (SMTP) Diagnostics</h3>
+            <p class="small text-muted mb-3">
+                Verify live email delivery (used for Forgot Password links, Campaign alerts, and Welcome emails).
+            </p>
+            <form method="POST" action="{{ request.path }}" class="m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action_type" value="test_smtp">
+                <button type="submit" class="btn-pt-outline">
+                    <i class="bi bi-envelope-check me-1"></i> Send Test Email to {{ user_data.email if user_data else '' }}
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

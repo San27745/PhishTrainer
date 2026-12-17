@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}My Progress - PhishTrainer{% endblock %}
+{% block page_title %}My Progress{% endblock %}
+{% block page_subtitle %}Track your completion rates, quiz averages, and security training milestones.{% endblock %}
+
+{% block content %}
+<!-- Top 3 Stat Cards from Figma -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="pt-metric-card h-100">
+            <div class="pt-metric-value">{{ stats.percent }}%</div>
+            <div class="pt-metric-label">Overall Progress</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="pt-metric-card h-100">
+            <div class="pt-metric-value">{{ '%02d' % stats.completed }}</div>
+            <div class="pt-metric-label">Completed Modules</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="pt-metric-card h-100">
+            <div class="pt-metric-value">{{ stats.avg_quiz_score|round|int }}%</div>
+            <div class="pt-metric-label">Quiz Average</div>
+        </div>
+    </div>
+</div>
+
+<!-- Module Completion Progress Card from Figma -->
+<div class="pt-card mb-4">
+    <h3 class="h6 fw-bold text-dark mb-4">Module Completion</h3>
+
+    <div class="d-flex flex-column gap-4">
+        {% if modules_progress %}
+            {% for mp in modules_progress %}
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-semibold text-dark small">{{ mp.title }} &bull; {{ mp.progress_percent }}%</span>
+                    {% if mp.progress_status == 'completed' %}
+                        <span class="badge" style="background:#E6FBF5; color:#059669; font-size: 0.75rem;">100% Complete</span>
+                    {% elif mp.progress_status == 'in_progress' %}
+                        <span class="badge" style="background:#FEF3C7; color:#D97706; font-size: 0.75rem;">In Progress</span>
+                    {% else %}
+                        <span class="badge" style="background:#F1F5F9; color:#64748B; font-size: 0.75rem;">Not Started</span>
+                    {% endif %}
+                </div>
+                <div class="pt-progress-track" style="height: 10px;">
+                    <div class="pt-progress-fill" style="width: {{ mp.progress_percent }}%;"></div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <!-- Default items from Figma -->
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-semibold text-dark small">Email Phishing &bull; 100%</span>
+                    <span class="badge" style="background:#E6FBF5; color:#059669; font-size: 0.75rem;">100% Complete</span>
+                </div>
+                <div class="pt-progress-track" style="height: 10px;">
+                    <div class="pt-progress-fill" style="width: 100%;"></div>
+                </div>
+            </div>
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-semibold text-dark small">Banking Fraud &bull; 60%</span>
+                    <span class="badge" style="background:#FEF3C7; color:#D97706; font-size: 0.75rem;">In Progress</span>
+                </div>
+                <div class="pt-progress-track" style="height: 10px;">
+                    <div class="pt-progress-fill" style="width: 60%;"></div>
+                </div>
+            </div>
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-semibold text-dark small">SMS Fraud &bull; 40%</span>
+                    <span class="badge" style="background:#FEF3C7; color:#D97706; font-size: 0.75rem;">In Progress</span>
+                </div>
+                <div class="pt-progress-track" style="height: 10px;">
+                    <div class="pt-progress-fill" style="width: 40%;"></div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

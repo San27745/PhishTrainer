@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Unsubscribe - PhishTrainer{% endblock %}
+
+{% block public_content %}
+<div class="pt-auth-container">
+    <div class="pt-auth-card text-center">
+        {% if success %}
+            <div class="mx-auto mb-3" style="width: 56px; height: 56px; border-radius: 50%; background: #E6FBF5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 1.8rem;">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <h2 class="h5 fw-bold text-dark mb-2">Unsubscribed Successfully</h2>
+            <p class="small text-muted mb-4">
+                You will no longer receive non-essential reminder or announcement emails from PhishTrainer.
+            </p>
+            <a href="{{ url_for('main.home') }}" class="btn-pt-primary w-100">
+                Return to Homepage
+            </a>
+        {% else %}
+            <div class="mx-auto mb-3" style="width: 56px; height: 56px; border-radius: 50%; background: #EEF2FF; color: #5D5FEF; display: flex; align-items: center; justify-content: center; font-size: 1.8rem;">
+                <i class="bi bi-envelope-x"></i>
+            </div>
+            <h2 class="h5 fw-bold text-dark mb-2">Unsubscribe Preferences</h2>
+            <p class="small text-muted mb-4">
+                Confirm below to stop receiving module reminders and recommendations.
+            </p>
+
+            <form method="POST" action="{{ url_for('auth.unsubscribe', token=token) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger w-100 py-2 fw-semibold mb-2" style="border-radius: var(--pt-radius-sm);">
+                    Confirm Unsubscribe
+                </button>
+                <a href="{{ url_for('main.home') }}" class="btn-pt-outline w-100">Keep Subscribed</a>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
