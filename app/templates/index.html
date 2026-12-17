@@ -1,24 +1,338 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PhishTrainer</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-<main class="container py-5">
-  <section class="hero p-4 p-md-5 rounded-4">
-    <span class="badge text-bg-primary mb-3">Cybersecurity awareness</span>
-    <h1 class="display-5 fw-bold">PhishTrainer</h1>
-    <p class="lead">Learn to recognise phishing, understand online fraud and build safer digital habits.</p>
-    <p class="mb-0">Phase 1 foundation is running. Registration, login and learning modules come next.</p>
-  </section>
-  <section class="mt-4">
-    <h2 class="h5">System checks</h2>
-    <ul><li><a href="/health">Application health</a></li><li><a href="/health/database">Database connection test</a></li></ul>
-  </section>
-</main>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}PhishTrainer - Think Before You Click. Stay Cyber Safe.{% endblock %}
+
+{% block public_content %}
+<div class="container">
+    <!-- ==================================================================== -->
+    <!-- HERO SECTION                                                         -->
+    <!-- ==================================================================== -->
+    <section class="pt-hero-section">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="pt-badge-pill mb-3">CYBERSECURITY AWARENESS PLATFORM</span>
+                <h1 class="pt-hero-title">
+                    Think Before You Click.<br>
+                    <span class="pt-hero-highlight">Stay Cyber Safe.</span>
+                </h1>
+                <p class="pt-hero-subtitle">
+                    Learn how to identify phishing attacks, online scams, fake messages and suspicious links with free educational resources.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="#free-modules" class="btn-pt-primary">
+                        <i class="bi bi-compass"></i> Explore Free Modules
+                    </a>
+                    {% if not session.get('user_id') %}
+                        <a href="{{ url_for('auth.register') }}" class="btn-pt-outline">
+                            Create Free Account
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('auth.dashboard') }}" class="btn-pt-outline">
+                            Go to Dashboard
+                        </a>
+                    {% endif %}
+                </div>
+                <div class="pt-hero-checkmarks">
+                    <span><i class="bi bi-check-circle-fill"></i> Free Learning</span>
+                    <span><i class="bi bi-check-circle-fill"></i> Beginner Friendly</span>
+                    <span><i class="bi bi-check-circle-fill"></i> Learn Safely</span>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="pt-hero-right-card">
+                    <div class="mb-3">
+                        <svg width="72" height="72" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 2L5 6.5V14C5 21.5 9.8 28.5 16 30C22.2 28.5 27 21.5 27 14V6.5L16 2Z" fill="#5D5FEF"/>
+                            <path d="M16 2L5 6.5V14C5 21.5 9.8 28.5 16 30V2Z" fill="#FF5C35"/>
+                            <path d="M16 7L9 10V14.5C9 19.5 12 24.2 16 25.5C20 24.2 23 19.5 23 14.5V10L16 7Z" fill="#FFFFFF" fill-opacity="0.95"/>
+                        </svg>
+                    </div>
+                    <h3 class="pt-hero-right-title">Your Digital Safety Matters</h3>
+                    <p class="pt-hero-right-sub mb-0">Learn. Identify. Protect.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- EXPLORE LEARNING MODULES (FREE ACCESS)                                -->
+    <!-- ==================================================================== -->
+    <section class="py-5" id="free-modules">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <span class="pt-badge-pill mb-2">FREE ACCESS</span>
+                <h2 class="h2 fw-bold text-dark mb-1">Explore Learning Modules</h2>
+                <p class="text-muted mb-0">Start learning about common online threats without registering.</p>
+            </div>
+            <a href="{{ url_for('modules.catalog') }}" class="text-decoration-none fw-semibold d-none d-sm-inline-flex align-items-center gap-1">
+                View All Modules <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% if modules %}
+                {% for mod in modules %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="pt-module-card">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div class="pt-module-icon">
+                                {% if mod.fraud_category == 'email_phishing' %}
+                                    <i class="bi bi-envelope-exclamation"></i>
+                                {% elif mod.fraud_category == 'banking_fraud' %}
+                                    <i class="bi bi-bank"></i>
+                                {% elif mod.fraud_category == 'sms_smishing' %}
+                                    <i class="bi bi-chat-left-dots"></i>
+                                {% elif mod.fraud_category == 'vishing_calls' %}
+                                    <i class="bi bi-telephone-inbound"></i>
+                                {% elif mod.fraud_category == 'delivery_scams' %}
+                                    <i class="bi bi-box-seam"></i>
+                                {% elif mod.fraud_category == 'qr_code_fraud' %}
+                                    <i class="bi bi-qr-code-scan"></i>
+                                {% else %}
+                                    <i class="bi bi-shield-check"></i>
+                                {% endif %}
+                            </div>
+                            <span class="pt-badge-free">FREE</span>
+                        </div>
+                        <h3 class="pt-module-title">{{ mod.title }}</h3>
+                        <p class="pt-module-desc">{{ mod.short_description or 'Recognize fraud patterns and practice defensive cybersecurity habits safely.' }}</p>
+                        <div class="pt-module-meta">
+                            <i class="bi bi-clock me-1"></i> Beginner &bull; {{ mod.estimated_minutes or 10 }} min
+                        </div>
+                        <a href="{{ url_for('modules.detail', slug=mod.slug) }}" class="btn-pt-primary w-100 mt-auto">
+                            Explore Module
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <!-- Fallback standard modules matching Figma frames -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="pt-module-card">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div class="pt-module-icon"><i class="bi bi-envelope-exclamation"></i></div>
+                            <span class="pt-badge-free">FREE</span>
+                        </div>
+                        <h3 class="pt-module-title">Email Phishing</h3>
+                        <p class="pt-module-desc">Learn how to recognize fake emails, suspicious senders and unsafe links.</p>
+                        <div class="pt-module-meta"><i class="bi bi-clock me-1"></i> Beginner &bull; 10 min</div>
+                        <a href="{{ url_for('modules.catalog') }}" class="btn-pt-primary w-100 mt-auto">Explore Module</a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="pt-module-card">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div class="pt-module-icon"><i class="bi bi-bank"></i></div>
+                            <span class="pt-badge-free">FREE</span>
+                        </div>
+                        <h3 class="pt-module-title">Banking Fraud</h3>
+                        <p class="pt-module-desc">Understand fake banking alerts, payment scams and financial fraud.</p>
+                        <div class="pt-module-meta"><i class="bi bi-clock me-1"></i> Beginner &bull; 12 min</div>
+                        <a href="{{ url_for('modules.catalog') }}" class="btn-pt-primary w-100 mt-auto">Explore Module</a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="pt-module-card">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div class="pt-module-icon"><i class="bi bi-chat-left-dots"></i></div>
+                            <span class="pt-badge-free">FREE</span>
+                        </div>
+                        <h3 class="pt-module-title">SMS Fraud</h3>
+                        <p class="pt-module-desc">Identify suspicious text messages, fake offers and fraudulent links.</p>
+                        <div class="pt-module-meta"><i class="bi bi-clock me-1"></i> Beginner &bull; 8 min</div>
+                        <a href="{{ url_for('modules.catalog') }}" class="btn-pt-primary w-100 mt-auto">Explore Module</a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- CYBERSECURITY LEARNING VIDEOS (WATCH AND LEARN)                      -->
+    <!-- ==================================================================== -->
+    <section class="py-5" id="videos">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <span class="pt-badge-pill mb-2">WATCH AND LEARN</span>
+                <h2 class="h2 fw-bold text-dark mb-1">Cybersecurity Learning Videos</h2>
+                <p class="text-muted mb-0">Improve your awareness with educational video resources.</p>
+            </div>
+            <a href="{{ url_for('modules.catalog') }}" class="text-decoration-none fw-semibold d-none d-sm-inline-flex align-items-center gap-1">
+                View All Videos <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="pt-video-card" role="button" onclick="openInlineVideo('cRgyKUzTRlA', 'Xcp1xndjLk4', 'Introduction to Phishing Attacks', '{{ url_for('modules.detail', slug='spotting-email-phishing-red-flags') }}')">
+                    <div class="pt-video-thumb position-relative overflow-hidden" style="background-image: url('https://i.ytimg.com/vi/cRgyKUzTRlA/hqdefault.jpg'); background-size: cover; background-position: center;">
+                        <div class="position-absolute top-0 start-0 w-100 h-100" style="background: rgba(15,23,42,0.35);"></div>
+                        <div class="pt-play-btn position-relative" style="z-index:2;"><i class="bi bi-play-fill ms-1"></i></div>
+                    </div>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-primary-subtle text-primary" style="font-size: 0.7rem;">EN / हिन्दी + CC</span>
+                        </div>
+                        <h4 class="h6 fw-bold mb-1">Introduction to Phishing Attacks</h4>
+                        <p class="small text-muted mb-2">Understand how phishing works and how to inspect links &amp; sender domains.</p>
+                        <span class="small text-primary fw-semibold mt-auto">Watch Video &rarr;</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="pt-video-card" role="button" onclick="openInlineVideo('Nq1eq2S9iRQ', 'DJkEZFY-VSA', 'Online Banking &amp; UPI Safety', '{{ url_for('modules.detail', slug='banking-upi-kyc-fraud-defense') }}')">
+                    <div class="pt-video-thumb position-relative overflow-hidden" style="background-image: url('https://i.ytimg.com/vi/Nq1eq2S9iRQ/hqdefault.jpg'); background-size: cover; background-position: center;">
+                        <div class="position-absolute top-0 start-0 w-100 h-100" style="background: rgba(15,23,42,0.35);"></div>
+                        <div class="pt-play-btn position-relative" style="z-index:2;"><i class="bi bi-play-fill ms-1"></i></div>
+                    </div>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-primary-subtle text-primary" style="font-size: 0.7rem;">EN / हिन्दी + CC</span>
+                        </div>
+                        <h4 class="h6 fw-bold mb-1">Online Banking &amp; UPI Safety</h4>
+                        <p class="small text-muted mb-2">Protect yourself from fake KYC alerts and UPI payment scams.</p>
+                        <span class="small text-primary fw-semibold mt-auto">Watch Video &rarr;</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="pt-video-card" role="button" onclick="openInlineVideo('e7N4ucCF5QM', 'YDzNw0zxAYc', 'SMS Smishing &amp; Voice Scams', '{{ url_for('modules.detail', slug='sms-smishing-fake-alerts') }}')">
+                    <div class="pt-video-thumb position-relative overflow-hidden" style="background-image: url('https://i.ytimg.com/vi/e7N4ucCF5QM/hqdefault.jpg'); background-size: cover; background-position: center;">
+                        <div class="position-absolute top-0 start-0 w-100 h-100" style="background: rgba(15,23,42,0.35);"></div>
+                        <div class="pt-play-btn position-relative" style="z-index:2;"><i class="bi bi-play-fill ms-1"></i></div>
+                    </div>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-primary-subtle text-primary" style="font-size: 0.7rem;">EN / हिन्दी + CC</span>
+                        </div>
+                        <h4 class="h6 fw-bold mb-1">SMS Smishing &amp; Voice Scams</h4>
+                        <p class="small text-muted mb-2">Identify suspicious text messages, fake offers and fraudulent links.</p>
+                        <span class="small text-primary fw-semibold mt-auto">Watch Video &rarr;</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inline Video Modal (plays embedded on PhishTrainer without redirecting to YouTube) -->
+        <div class="modal fade" id="homeVideoModal" tabindex="-1" aria-labelledby="homeVideoModalTitle" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content rounded-4 border-0 shadow">
+                    <div class="modal-header border-0 pb-2">
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                            <h5 class="modal-title fw-bold mb-0" id="homeVideoModalTitle">Educational Video</h5>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" id="modalLangEn" class="btn btn-primary px-3" onclick="switchModalLang('en')">English</button>
+                                <button type="button" id="modalLangHi" class="btn btn-outline-primary px-3" onclick="switchModalLang('hi')">हिन्दी</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body pt-0">
+                        <div class="ratio ratio-16x9 rounded-3 overflow-hidden bg-dark">
+                            <iframe id="homeVideoIframe" src="" title="Cybersecurity Awareness Video"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowfullscreen></iframe>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0 justify-content-between">
+                        <span class="small text-muted">Subtitles (CC) enabled. Open full module to track completion.</span>
+                        <a id="homeVideoModuleLink" href="{{ url_for('modules.catalog') }}" class="btn-pt-primary btn-sm">
+                            Open Full Module <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+            let modalVidEn = '';
+            let modalVidHi = '';
+            function openInlineVideo(vidEn, vidHi, title, moduleUrl) {
+                modalVidEn = vidEn;
+                modalVidHi = vidHi;
+                const modalEl = document.getElementById('homeVideoModal');
+                const titleEl = document.getElementById('homeVideoModalTitle');
+                const linkEl = document.getElementById('homeVideoModuleLink');
+                if (!modalEl) return;
+                titleEl.textContent = title;
+                linkEl.href = moduleUrl;
+                switchModalLang('en');
+                const bsModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                bsModal.show();
+            }
+            function switchModalLang(lang) {
+                const iframe = document.getElementById('homeVideoIframe');
+                const btnEn = document.getElementById('modalLangEn');
+                const btnHi = document.getElementById('modalLangHi');
+                if (!iframe) return;
+                const vid = (lang === 'hi' && modalVidHi) ? modalVidHi : modalVidEn;
+                btnEn.className = `btn ${lang === 'en' ? 'btn-primary' : 'btn-outline-primary'} px-3`;
+                btnHi.className = `btn ${lang === 'hi' ? 'btn-primary' : 'btn-outline-primary'} px-3`;
+                iframe.src = `https://www.youtube-nocookie.com/embed/${vid}?rel=0&modestbranding=1&cc_load_policy=1&cc_lang_pref=${lang}`;
+            }
+            document.addEventListener('DOMContentLoaded', () => {
+                const modalEl = document.getElementById('homeVideoModal');
+                if (modalEl) {
+                    modalEl.addEventListener('hidden.bs.modal', () => {
+                        const iframe = document.getElementById('homeVideoIframe');
+                        if (iframe) iframe.src = '';
+                    });
+                }
+            });
+        </script>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- WHY LEARN WITH PHISHTRAINER?                                         -->
+    <!-- ==================================================================== -->
+    <section class="py-5 text-center" id="about">
+        <h2 class="h2 fw-bold text-dark mb-5">Why Learn with PhishTrainer?</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="pt-card h-100 text-center py-4">
+                    <div class="mx-auto mb-3" style="width: 56px; height: 56px; border-radius: 14px; background: #EEF2FF; color: #5D5FEF; display: flex; align-items: center; justify-content: center; font-size: 1.6rem;">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </div>
+                    <h3 class="h5 fw-bold mb-2">Free Education</h3>
+                    <p class="text-muted small mb-0">Access basic cybersecurity learning materials anytime at zero cost.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="pt-card h-100 text-center py-4">
+                    <div class="mx-auto mb-3" style="width: 56px; height: 56px; border-radius: 14px; background: #FFF7ED; color: #EA580C; display: flex; align-items: center; justify-content: center; font-size: 1.6rem;">
+                        <i class="bi bi-bullseye"></i>
+                    </div>
+                    <h3 class="h5 fw-bold mb-2">Practical Awareness</h3>
+                    <p class="text-muted small mb-0">Understand real-world phishing techniques safely through real scenario analysis.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="pt-card h-100 text-center py-4">
+                    <div class="mx-auto mb-3" style="width: 56px; height: 56px; border-radius: 14px; background: #E6FBF5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 1.6rem;">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h3 class="h5 fw-bold mb-2">Stay Protected</h3>
+                    <p class="text-muted small mb-0">Build safer online habits, protect your personal identity and digital credentials.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- CTA BANNER                                                           -->
+    <!-- ==================================================================== -->
+    <section class="pt-cta-banner">
+        <h2 class="pt-cta-title">Ready to Improve Your Cybersecurity Skills?</h2>
+        <p class="pt-cta-subtitle">
+            Create your free account to access quizzes, track progress and get personalized learning recommendations.
+        </p>
+        <div class="d-flex justify-content-center flex-wrap gap-3">
+            <a href="{{ url_for('auth.register') }}" class="btn-pt-primary px-4 py-2">
+                Register Now
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn-pt-light px-4 py-2">
+                Login
+            </a>
+        </div>
+    </section>
+</div>
+{% endblock %}
