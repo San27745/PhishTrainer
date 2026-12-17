@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Login - PhishTrainer{% endblock %}
+
+{% block public_content %}
+<div class="pt-auth-container">
+    <div class="pt-auth-card">
+        <div class="pt-auth-header">
+            <div class="d-inline-flex align-items-center gap-2 mb-2">
+                <svg width="34" height="34" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16 2L5 6.5V14C5 21.5 9.8 28.5 16 30C22.2 28.5 27 21.5 27 14V6.5L16 2Z" fill="#5D5FEF"/>
+                    <path d="M16 2L5 6.5V14C5 21.5 9.8 28.5 16 30V2Z" fill="#FF5C35"/>
+                    <path d="M16 7L9 10V14.5C9 19.5 12 24.2 16 25.5C20 24.2 23 19.5 23 14.5V10L16 7Z" fill="#FFFFFF" fill-opacity="0.95"/>
+                </svg>
+                <span class="fs-4 fw-bold text-dark">PhishTrainer</span>
+            </div>
+            <h2 class="pt-auth-title">Welcome Back!</h2>
+            <p class="pt-auth-subtitle mb-0">Login to continue your learning journey.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}" id="loginForm" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            {% if errors and errors.get('form') %}
+                <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3" role="alert">
+                    <i class="bi bi-exclamation-circle-fill me-1"></i> {{ errors.get('form') }}
+                </div>
+            {% endif %}
+
+            <div class="mb-3">
+                <label for="loginEmail" class="form-label-pt">Email Address</label>
+                <input type="email" id="loginEmail" name="email"
+                       class="form-control-pt {% if errors and errors.get('email') %}is-invalid{% endif %}"
+                       placeholder="Enter your email" value="{{ email or '' }}" required autofocus>
+                <div id="loginEmailError" class="invalid-feedback {% if errors and errors.get('email') %}d-block{% endif %}">
+                    {{ errors.get('email') if errors else '' }}
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="loginPassword" class="form-label-pt">Password</label>
+                <div class="pt-password-wrapper">
+                    <input type="password" id="loginPassword" name="password"
+                           class="form-control-pt pt-password-input {% if errors and errors.get('password') %}is-invalid{% endif %}"
+                           placeholder="Enter password (min 6 characters)" minlength="6" required>
+                    <button type="button" class="toggle-password pt-password-toggle" data-target="loginPassword"
+                            aria-label="Show password" title="Show password"></button>
+                </div>
+                <div id="loginPasswordError" class="invalid-feedback {% if errors and errors.get('password') %}d-block{% endif %}">
+                    {{ errors.get('password') if errors else '' }}
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="rememberMe">
+                    <label class="form-check-label small text-muted" for="rememberMe">
+                        Remember me
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-pt-primary w-100 py-2 mb-3">
+                Login
+            </button>
+        </form>
+
+        <div class="text-center mb-3">
+            <span class="small text-muted">Don't have an account?</span>
+            <a href="{{ url_for('auth.register') }}" class="small fw-semibold text-primary ms-1">Register</a>
+        </div>
+
+        <a href="{{ url_for('modules.catalog') }}" class="btn-pt-soft">
+            Continue as Guest
+        </a>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}
