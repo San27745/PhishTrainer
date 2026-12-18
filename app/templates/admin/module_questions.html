@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Builder: {{ module.title }} - PhishTrainer Admin{% endblock %}
+{% block page_title %}Quiz Question Manager{% endblock %}
+{% block page_subtitle %}Manage questions and answer choices for {{ module.title }}.{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="pt-card p-4">
+            <h3 class="h6 fw-bold text-dark mb-3">Add Question</h3>
+            <form method="POST" action="{{ url_for('quizzes.admin_module_questions', module_id=module.module_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label for="question_text" class="form-label-pt">Question Text</label>
+                    <textarea id="question_text" name="question_text" rows="3" class="form-control-pt" required placeholder="e.g. Which is a common sign of a phishing email?"></textarea>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label-pt small">Option A</label>
+                    <input type="text" name="option_a" class="form-control-pt" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label-pt small">Option B</label>
+                    <input type="text" name="option_b" class="form-control-pt" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label-pt small">Option C</label>
+                    <input type="text" name="option_c" class="form-control-pt" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label-pt small">Option D</label>
+                    <input type="text" name="option_d" class="form-control-pt" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="correct_option" class="form-label-pt">Correct Answer</label>
+                    <select id="correct_option" name="correct_option" class="form-control-pt" required>
+                        <option value="A">Option A</option>
+                        <option value="B">Option B</option>
+                        <option value="C">Option C</option>
+                        <option value="D">Option D</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label for="explanation" class="form-label-pt">Security Tip / Explanation</label>
+                    <textarea id="explanation" name="explanation" rows="2" class="form-control-pt" placeholder="Why this option is correct..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-pt-primary w-100">
+                    <i class="bi bi-plus-lg me-1"></i> Add Question
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="pt-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div>
+                    <h3 class="h6 fw-bold text-dark mb-0">Existing Questions ({{ questions|length }})</h3>
+                    {% if questions|length < 5 %}
+                        <span class="small text-warning fw-semibold">Minimum 5 questions recommended per quiz (add {{ 5 - questions|length }} more).</span>
+                    {% else %}
+                        <span class="small text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i> Minimum 5-question requirement met</span>
+                    {% endif %}
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('quizzes.admin_create_quiz', module_id=module.module_id) }}" class="btn-pt-primary btn-sm">
+                        <i class="bi bi-plus-lg me-1"></i> Bulk Add Quiz
+                    </a>
+                    <a href="{{ url_for('quizzes.admin_quizzes') }}" class="btn-pt-outline btn-sm">
+                        Back to Quizzes
+                    </a>
+                </div>
+            </div>
+
+            {% if questions %}
+                <div class="d-flex flex-column gap-3">
+                    {% for q in questions %}
+                        <div class="p-3 rounded-3 border bg-light">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="fw-bold text-dark small">Q{{ loop.index }}. {{ q.question_text }}</span>
+                                <form method="POST" action="{{ url_for('quizzes.admin_delete_question', question_id=q.question_id) }}" onsubmit="return confirm('Delete this question?');" class="m-0">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="module_id" value="{{ module.module_id }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="d-flex flex-column gap-1 small mt-2">
+                                <span class="{% if q.correct_option == 'A' %}text-success fw-bold{% else %}text-muted{% endif %}">A. {{ q.option_a }}</span>
+                                <span class="{% if q.correct_option == 'B' %}text-success fw-bold{% else %}text-muted{% endif %}">B. {{ q.option_b }}</span>
+                                <span class="{% if q.correct_option == 'C' %}text-success fw-bold{% else %}text-muted{% endif %}">C. {{ q.option_c }}</span>
+                                <span class="{% if q.correct_option == 'D' %}text-success fw-bold{% else %}text-muted{% endif %}">D. {{ q.option_d }}</span>
+                            </div>
+
+                            {% if q.explanation %}
+                                <div class="small text-muted border-top pt-2 mt-2">
+                                    <strong>Tip:</strong> {{ q.explanation }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted text-center py-5 mb-0">No questions added to this module yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

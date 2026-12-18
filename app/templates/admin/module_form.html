@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Create' if mode == 'create' else 'Edit' }} Learning Module - PhishTrainer{% endblock %}
+{% block page_title %}{{ 'Create Learning Module' if mode == 'create' else 'Edit Learning Module' }}{% endblock %}
+{% block page_subtitle %}Configure content, fraud category, video embed, and catalog visibility.{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="pt-card p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                <h3 class="h5 fw-bold text-dark mb-0">Module Details</h3>
+                <a href="{{ url_for('modules.admin_list') }}" class="btn-pt-outline btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Module List
+                </a>
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('modules.admin_create') if mode == 'create' else url_for('modules.admin_edit', module_id=module_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label for="title" class="form-label-pt">Module Title <span class="text-danger">*</span></label>
+                        <input type="text" id="title" name="title" class="form-control-pt" required maxlength="160"
+                               value="{{ form_data.get('title', '') }}"
+                               placeholder="e.g. Spotting Urgent Banking &amp; KYC Phishing Emails">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="slug" class="form-label-pt">URL Slug (optional)</label>
+                        <input type="text" id="slug" name="slug" class="form-control-pt" maxlength="180"
+                               value="{{ form_data.get('slug', '') }}"
+                               placeholder="auto-generated-from-title">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="fraud_category" class="form-label-pt">Fraud Category <span class="text-danger">*</span></label>
+                        <select id="fraud_category" name="fraud_category" class="form-control-pt" required>
+                            <option value="">Select category...</option>
+                            {% for key, label in categories %}
+                                <option value="{{ key }}" {% if form_data.get('fraud_category') == key %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="visibility" class="form-label-pt">Visibility</label>
+                        <select id="visibility" name="visibility" class="form-control-pt">
+                            {% for key, label in visibility_options %}
+                                <option value="{{ key }}" {% if form_data.get('visibility', 'public') == key %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="status" class="form-label-pt">Status</label>
+                        <select id="status" name="status" class="form-control-pt">
+                            {% for key, label in status_options %}
+                                <option value="{{ key }}" {% if form_data.get('status', 'draft') == key %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="estimated_minutes" class="form-label-pt">Minutes</label>
+                        <input type="number" id="estimated_minutes" name="estimated_minutes" class="form-control-pt"
+                               min="1" max="600"
+                               value="{{ form_data.get('estimated_minutes') if form_data.get('estimated_minutes') is not none else '' }}">
+                    </div>
+
+                    <div class="col-12">
+                        <label for="short_description" class="form-label-pt">Short Description</label>
+                        <input type="text" id="short_description" name="short_description" class="form-control-pt" maxlength="500"
+                               value="{{ form_data.get('short_description') or '' }}"
+                               placeholder="Brief summary shown on the module catalog card.">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="youtube_url" class="form-label-pt">English YouTube Video URL (optional)</label>
+                        <input type="url" id="youtube_url" name="youtube_url" class="form-control-pt" maxlength="500"
+                               value="{{ form_data.get('youtube_url') or '' }}"
+                               placeholder="https://www.youtube.com/watch?v=...">
+                        <div class="small text-muted mt-1">Supports standard youtube.com/watch, youtu.be, or shorts URLs.</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="youtube_url_hindi" class="form-label-pt">Hindi YouTube Video URL (optional)</label>
+                        <input type="url" id="youtube_url_hindi" name="youtube_url_hindi" class="form-control-pt" maxlength="500"
+                               value="{{ form_data.get('youtube_url_hindi') or '' }}"
+                               placeholder="https://www.youtube.com/watch?v=...">
+                        <div class="small text-muted mt-1">Optional Hindi-language walkthrough video for learners.</div>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="learning_content" class="form-label-pt">Learning Content <span class="text-danger">*</span></label>
+                        <textarea id="learning_content" name="learning_content" rows="10" class="form-control-pt" required
+                                  placeholder="## Key Red Flags&#10;- Urgent threats to suspend your account&#10;- Mismatched sender domains&#10;&#10;## How to Stay Safe&#10;Always verify via official banking apps...">{{ form_data.get('learning_content', '') }}</textarea>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-4 border-top mt-4">
+                    <a href="{{ url_for('modules.admin_list') }}" class="btn-pt-outline">Cancel</a>
+                    <button type="submit" class="btn-pt-primary">
+                        {{ 'Publish Module' if mode == 'create' else 'Save Changes' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

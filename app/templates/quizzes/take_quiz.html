@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz: {{ module.title }} - PhishTrainer{% endblock %}
+{% block page_title %}Phishing Awareness Quiz{% endblock %}
+{% block page_subtitle %}Answer the scenario-based questions to verify your phishing detection skills.{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="pt-card p-4 p-md-5 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small fw-bold text-muted">Assessment for: {{ module.title }}</span>
+                <span class="small fw-semibold text-primary">{{ questions|length }} Questions Total</span>
+            </div>
+
+            <div class="pt-progress-track mb-4" style="height: 8px;">
+                <div class="pt-progress-fill" style="width: 100%;"></div>
+            </div>
+
+            <form method="POST" action="{{ url_for('quizzes.take_quiz', slug=module.slug) }}" id="quizForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                {% for q in questions %}
+                    <div class="quiz-question-block mb-4 p-3 rounded-4 border bg-white shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="small fw-bold text-muted">Question {{ loop.index }} of {{ questions|length }}</span>
+                        </div>
+
+                        <h3 class="h5 fw-bold text-dark mb-4">{{ q.question_text }}</h3>
+
+                        <div class="d-flex flex-column gap-2">
+                            {% for opt_key, opt_text in [('A', q.option_a), ('B', q.option_b), ('C', q.option_c), ('D', q.option_d)] %}
+                                <label class="quiz-option-card">
+                                    <input class="form-check-input my-0" type="radio"
+                                           name="q_{{ q.question_id }}" value="{{ opt_key }}" required>
+                                    <span class="fw-bold" style="color: var(--pt-primary);">{{ opt_key }}.</span>
+                                    <span class="text-dark">{{ opt_text }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-4">
+                    <a href="{{ url_for('modules.detail', slug=module.slug) }}" class="btn-pt-outline">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn-pt-primary">
+                        <span>Submit Quiz</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

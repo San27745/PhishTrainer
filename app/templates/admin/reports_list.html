@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}User Incident Reports - PhishTrainer Admin{% endblock %}
+{% block page_title %}Reports &amp; Analytics{% endblock %}
+{% block page_subtitle %}Triage suspicious URLs, SMS texts, and emails submitted by learners.{% endblock %}
+
+{% block content %}
+<div class="pt-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="h6 fw-bold text-dark mb-0">Suspicious Incident Reports</h3>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Reporter</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Notes</th>
+                    <th scope="col">Redacted Content</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Triage Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if reports %}
+                    {% for r in reports %}
+                        <tr>
+                            <td><strong class="text-dark">#{{ r.report_id }}</strong></td>
+                            <td>
+                                <div class="fw-semibold small text-dark">{{ r.user_name }}</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">{{ r.user_email }}</div>
+                            </td>
+                            <td>
+                                <span class="pt-badge-pill" style="font-size: 0.7rem;">{{ r.report_category or 'General' }}</span>
+                            </td>
+                            <td class="small text-muted">{{ r.report_description }}</td>
+                            <td class="small font-monospace text-truncate" style="max-width: 200px;">
+                                {{ r.submitted_content_redacted or 'No content' }}
+                            </td>
+                            <td>
+                                {% if r.review_status == 'pending' %}
+                                    <span class="badge" style="background:#FEF3C7; color:#D97706;">Pending</span>
+                                {% elif r.review_status == 'reviewed' %}
+                                    <span class="badge" style="background:#EEF2FF; color:#5D5FEF;">Reviewed</span>
+                                {% else %}
+                                    <span class="badge" style="background:#E6FBF5; color:#059669;">Closed</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <form method="POST" action="{{ url_for('analyzer.admin_update_report', report_id=r.report_id) }}" class="d-inline-flex gap-1 align-items-center">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <select name="review_status" class="form-control-pt py-1 px-2" style="width: auto; font-size: 0.8rem;">
+                                        <option value="pending" {% if r.review_status == 'pending' %}selected{% endif %}>Pending</option>
+                                        <option value="reviewed" {% if r.review_status == 'reviewed' %}selected{% endif %}>Reviewed</option>
+                                        <option value="closed" {% if r.review_status == 'closed' %}selected{% endif %}>Closed</option>
+                                    </select>
+                                    <button type="submit" class="btn-pt-primary btn-sm py-1 px-2" style="font-size: 0.8rem;">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            No suspicious incident reports submitted by users yet.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Suspicious Content Analyzer - PhishTrainer{% endblock %}
+{% block page_title %}Suspicious Content Analyzer{% endblock %}
+{% block page_subtitle %}Check suspicious messages, URLs and emails.{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="pt-card p-4 p-md-5">
+            <h3 class="h5 fw-bold text-dark mb-4">Analyze Suspicious Content</h3>
+
+            <form method="POST" action="{{ url_for('analyzer.submit_analysis') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-4">
+                    <label for="submitted_type" class="form-label-pt">Select Content Type</label>
+                    <select id="submitted_type" name="submitted_type" class="form-control-pt">
+                        <option value="message_text" {% if not submitted_type or submitted_type == 'message_text' %}selected{% endif %}>SMS Message / WhatsApp</option>
+                        <option value="email_text" {% if submitted_type == 'email_text' %}selected{% endif %}>Email Message</option>
+                        <option value="url" {% if submitted_type == 'url' %}selected{% endif %}>Website URL / Domain</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label for="content" class="form-label-pt">Paste suspicious content</label>
+                    <textarea id="content" name="content" rows="6" class="form-control-pt" required
+                              placeholder="Paste your message, email or URL here...">{{ content or '' }}</textarea>
+                    <div class="small text-muted mt-2">
+                        Heuristic threat evaluation automatically redacts personal contact information and bank numbers before processing.
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-pt-primary">
+                    <i class="bi bi-shield-shaded me-1"></i> Analyze Content
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="pt-card p-4 h-100">
+            <h4 class="h6 fw-bold text-dark mb-3">Recent Analyses</h4>
+            {% if recent_analyses %}
+                <div class="d-flex flex-column gap-2">
+                    {% for a in recent_analyses %}
+                        <a href="{{ url_for('analyzer.view_analysis', analysis_id=a.analysis_id) }}"
+                           class="p-3 rounded-3 border text-decoration-none d-flex justify-content-between align-items-center"
+                           style="background: #FAFAFC; transition: all 0.2s ease;">
+                            <div>
+                                <span class="badge" style="{% if a.risk_level == 'high' %}background:#FEE2E2; color:#DC2626;{% elif a.risk_level == 'medium' %}background:#FEF3C7; color:#D97706;{% else %}background:#E6FBF5; color:#059669;{% endif %}">
+                                    {{ a.risk_level|upper }}
+                                </span>
+                                <div class="small fw-semibold text-dark mt-1">{{ category_map.get(a.predicted_category, a.predicted_category) }}</div>
+                            </div>
+                            <span class="small fw-bold" style="color: var(--pt-primary);">{{ a.confidence }}%</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted small text-center py-4 mb-0">No past analyses. Paste content to start an evaluation.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Broadcast Email - PhishTrainer Admin{% endblock %}
+{% block page_title %}Broadcast Security Notice{% endblock %}
+{% block page_subtitle %}Dispatch security bulletins, platform announcements, or targeted emails to users.{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="pt-card p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                <h3 class="h5 fw-bold text-dark mb-0">Compose Email</h3>
+                <a href="{{ url_for('auth.admin_dashboard') }}" class="btn-pt-outline btn-sm">
+                    Back to Dashboard
+                </a>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.admin_send_email') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label for="recipient_target" class="form-label-pt">Recipients</label>
+                    <select id="recipient_target" name="recipient_target" class="form-control-pt" required>
+                        <option value="all" {% if recipient_target == 'all' %}selected{% endif %}>All Active Users ({{ users|length }} recipients)</option>
+                        <optgroup label="Individual Users">
+                            {% for u in users %}
+                                <option value="{{ u.user_id }}" {% if recipient_target == (u.user_id|string) %}selected{% endif %}>
+                                    {{ u.name }} ({{ u.email }})
+                                </option>
+                            {% endfor %}
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="subject" class="form-label-pt">Subject Line</label>
+                    <input type="text" id="subject" name="subject" class="form-control-pt" required maxlength="200"
+                           value="{{ subject or '' }}" placeholder="e.g. Security Advisory: Beware of Urgent KYC Scams">
+                </div>
+
+                <div class="mb-4">
+                    <label for="message" class="form-label-pt">Message Content</label>
+                    <textarea id="message" name="message" rows="8" class="form-control-pt" required
+                              placeholder="Type your security awareness message or announcement here...">{{ message or '' }}</textarea>
+                    <div class="small text-muted mt-2">
+                        Emails are automatically sent with official PhishTrainer headers and individual unsubscribe tokens.
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <a href="{{ url_for('auth.admin_dashboard') }}" class="btn-pt-outline">Cancel</a>
+                    <button type="submit" class="btn-pt-primary" onclick="return confirm('Dispatch this broadcast email?');">
+                        <i class="bi bi-send me-1"></i> Send Email
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

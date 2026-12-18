@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}My Incident Reports - PhishTrainer{% endblock %}
+{% block page_title %}My Incident Reports{% endblock %}
+{% block page_subtitle %}Track the review status of suspicious links, SMS alerts, and emails you reported.{% endblock %}
+
+{% block content %}
+<div class="pt-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h3 class="h6 fw-bold text-dark mb-0">Submitted Reports ({{ reports|length }})</h3>
+        <a href="{{ url_for('analyzer.create_direct_report') }}" class="btn-pt-primary btn-sm">
+            <i class="bi bi-shield-plus me-1"></i> Report New Incident
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Report ID</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Description</th>
+                    <th scope="col">Reported Date</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Admin Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if reports %}
+                    {% for r in reports %}
+                        <tr>
+                            <td><strong class="text-dark">#{{ r.report_id }}</strong></td>
+                            <td><span class="pt-badge-pill" style="font-size: 0.7rem;">{{ category_map.get(r.report_category, r.report_category) }}</span></td>
+                            <td class="small text-muted" style="max-width: 280px;">{{ r.report_description }}</td>
+                            <td class="small text-muted">{{ r.created_at.strftime('%d %b %Y') }}</td>
+                            <td>
+                                {% if r.review_status == 'pending' %}
+                                    <span class="badge" style="background:#FEF3C7; color:#D97706;">Under Review</span>
+                                {% elif r.review_status == 'reviewed' %}
+                                    <span class="badge" style="background:#EEF2FF; color:#5D5FEF;">Investigated</span>
+                                {% else %}
+                                    <span class="badge" style="background:#E6FBF5; color:#059669;">Resolved</span>
+                                {% endif %}
+                            </td>
+                            <td class="small text-muted">
+                                {{ r.admin_notes or 'Pending review by security team.' }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            You have not submitted any incident reports. If you encounter phishing, click "+ Report New Incident".
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

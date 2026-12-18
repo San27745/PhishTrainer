@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Report #{{ analysis.analysis_id }} - PhishTrainer{% endblock %}
+{% block page_title %}Threat Analysis Report{% endblock %}
+{% block page_subtitle %}Evaluated on {{ analysis.created_at.strftime('%d %b %Y, %H:%M') }} via PhishTrainer Threat Engine{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="pt-card p-4 p-md-5 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom gap-2">
+                <div>
+                    <span class="pt-badge-pill mb-1">ANALYSIS ID #{{ analysis.analysis_id }}</span>
+                    <h2 class="h4 fw-bold text-dark mb-0">{{ category_map.get(analysis.predicted_category, analysis.predicted_category) }}</h2>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge" style="{% if analysis.risk_level == 'high' %}background:#FEE2E2; color:#DC2626;{% elif analysis.risk_level == 'medium' %}background:#FEF3C7; color:#D97706;{% else %}background:#E6FBF5; color:#059669;{% endif %} padding: 8px 16px; font-size: 0.85rem;">
+                        Risk: {{ analysis.risk_level|upper }}
+                    </span>
+                    <span class="badge" style="background:#EEF2FF; color:#5D5FEF; padding: 8px 16px; font-size: 0.85rem;">Confidence: {{ analysis.confidence }}%</span>
+                </div>
+            </div>
+
+            <h4 class="h6 fw-bold text-dark mb-2">Submitted Content (PII Redacted)</h4>
+            <div class="p-3 rounded-3 mb-4 font-monospace small" style="background: #F8FAFC; border: 1px solid #E2E8F0; color: #334155;">
+                {{ analysis.submitted_content_redacted }}
+            </div>
+
+            <h4 class="h6 fw-bold text-dark mb-2">Findings &amp; Safety Advice</h4>
+            <div class="p-3 rounded-3 mb-4" style="background: {% if analysis.risk_level == 'high' %}#FEF2F2; color: #991B1B; border: 1px solid #FCA5A5;{% elif analysis.risk_level == 'medium' %}#FFFBEB; color: #92400E; border: 1px solid #FDE68A;{% else %}#F0FDF4; color: #166534; border: 1px solid #BBF7D0;{% endif %}">
+                <pre class="mb-0 text-wrap" style="font-family: inherit; font-size: 0.9rem;">{{ analysis.explanation }}</pre>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top flex-wrap gap-2">
+                <a href="{{ url_for('analyzer.submit_analysis') }}" class="btn-pt-outline">
+                    <i class="bi bi-arrow-left"></i> Analyze Another Item
+                </a>
+                {% if not report %}
+                    <button type="button" class="btn btn-danger" data-bs-toggle="collapse" data-bs-target="#reportCollapse">
+                        Report to Admins &rarr;
+                    </button>
+                {% else %}
+                    <span class="badge bg-secondary p-2">Reported to Admins (Status: {{ report.review_status|capitalize }})</span>
+                {% endif %}
+            </div>
+
+            {% if not report %}
+                <div class="collapse mt-4" id="reportCollapse">
+                    <div class="p-4 rounded-3 border bg-light">
+                        <h5 class="h6 fw-bold text-dark mb-2">Report Suspicious Incident</h5>
+                        <p class="small text-muted mb-3">Submitting a report alerts platform administrators to review the threat patterns.</p>
+                        <form method="POST" action="{{ url_for('analyzer.report_analysis', analysis_id=analysis.analysis_id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="mb-3">
+                                <label for="report_description" class="form-label-pt">Incident Notes / Origin</label>
+                                <textarea id="report_description" name="report_description" rows="3" class="form-control-pt" required
+                                          placeholder="e.g. Received via SMS from unknown number claiming to be bank department."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-danger btn-sm px-3 py-2 fw-semibold">
+                                Submit Incident Report
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Report Incident - PhishTrainer{% endblock %}
+{% block page_title %}Report Suspicious Incident{% endblock %}
+{% block page_subtitle %}Alert platform administrators to newly spotted phishing lures and fraudulent campaigns.{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="pt-card p-4 p-md-5">
+            <h3 class="h5 fw-bold text-dark mb-4">Incident Report Details</h3>
+
+            <form method="POST" action="{{ url_for('analyzer.create_direct_report') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label for="report_category" class="form-label-pt">Incident Category</label>
+                    <select id="report_category" name="report_category" class="form-control-pt" required>
+                        {% for key, label in categories.items() %}
+                            <option value="{{ key }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="report_description" class="form-label-pt">Incident Description <span class="text-danger">*</span></label>
+                    <textarea id="report_description" name="report_description" rows="4" class="form-control-pt" required
+                              placeholder="Describe what happened, e.g. caller claimed to be police officer, or received fake parcel delivery payment demand."></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label for="suspicious_content" class="form-label-pt">Suspicious Text or Link (Optional)</label>
+                    <textarea id="suspicious_content" name="suspicious_content" rows="3" class="form-control-pt"
+                              placeholder="Paste the message content or link here for automatic redaction and threat triage."></textarea>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <a href="{{ url_for('analyzer.my_reports') }}" class="btn-pt-outline">Cancel</a>
+                    <button type="submit" class="btn btn-danger px-4 py-2 fw-semibold" style="border-radius: var(--pt-radius-sm);">
+                        Submit Incident Report
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

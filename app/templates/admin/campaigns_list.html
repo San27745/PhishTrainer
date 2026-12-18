@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Campaigns - PhishTrainer Admin{% endblock %}
+{% block page_title %}Campaign Management{% endblock %}
+{% block page_subtitle %}Create, monitor, and enforce mandatory awareness simulations and deadlines.{% endblock %}
+
+{% block content %}
+<div class="pt-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h3 class="h6 fw-bold text-dark mb-0">Active &amp; Scheduled Campaigns</h3>
+        <div class="d-flex gap-2">
+            <form method="POST" action="{{ url_for('campaigns.admin_send_deadline_reminders') }}" class="d-inline m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-pt-outline btn-sm" onclick="return confirm('Send automated email reminders for campaigns due within 72 hours?');">
+                    <i class="bi bi-bell me-1"></i> Send Due Reminders
+                </button>
+            </form>
+            <a href="{{ url_for('campaigns.admin_create_campaign') }}" class="btn-pt-primary btn-sm">
+                <i class="bi bi-plus-lg me-1"></i> Create Campaign
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Campaign</th>
+                    <th scope="col">Target Module</th>
+                    <th scope="col">Timeline</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Progress</th>
+                    <th scope="col">Created By</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if campaigns %}
+                    {% for c in campaigns %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold text-dark small">{{ c.campaign_name }}</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">{{ c.description or 'No description' }}</div>
+                            </td>
+                            <td class="small">{{ c.module_title }}</td>
+                            <td class="small">
+                                <div><strong>Start:</strong> {{ c.start_at.strftime('%d %b %Y') }}</div>
+                                <div class="{% if c.deadline_at < now %}text-danger fw-bold{% else %}text-muted{% endif %}">
+                                    <strong>Due:</strong> {{ c.deadline_at.strftime('%d %b %Y, %I:%M %p') }}
+                                </div>
+                            </td>
+                            <td>
+                                {% if c.campaign_status == 'active' %}
+                                    <span class="badge" style="background:#E6FBF5; color:#059669;">Active</span>
+                                {% elif c.campaign_status == 'completed' %}
+                                    <span class="badge" style="background:#F1F5F9; color:#64748B;">Completed</span>
+                                {% else %}
+                                    <span class="badge" style="background:#FEF3C7; color:#D97706;">{{ c.campaign_status|capitalize }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="small">
+                                <span class="fw-bold text-success">{{ c.completed_count or 0 }}</span> / {{ c.total_assigned or 0 }} completed
+                            </td>
+                            <td class="small text-muted">{{ c.creator_name or 'System' }}</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="{{ url_for('campaigns.admin_campaign_detail', campaign_id=c.campaign_id) }}" class="btn btn-sm btn-outline-primary" title="View Participants">
+                                        <i class="bi bi-people"></i>
+                                    </a>
+                                    {% if c.campaign_status == 'active' %}
+                                        <form method="POST" action="{{ url_for('campaigns.admin_update_campaign_status', campaign_id=c.campaign_id) }}" class="m-0">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="status" value="completed">
+                                            <button type="submit" class="btn btn-sm btn-outline-success" title="Mark Completed">
+                                                <i class="bi bi-check2-circle"></i>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            No campaigns created yet. Click "+ Create Campaign" to assign a module to users.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}My Campaigns - PhishTrainer{% endblock %}
+{% block page_title %}Assigned Campaigns{% endblock %}
+{% block page_subtitle %}Complete mandatory security awareness campaigns and phishing simulations.{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    {% if assignments %}
+        {% for a in assignments %}
+            <div class="col-md-6 col-lg-4">
+                <div class="pt-card h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="pt-badge-pill">{{ category_map.get(a.fraud_category, a.fraud_category) }}</span>
+                        {% if a.assignment_status == 'completed' %}
+                            <span class="badge" style="background:#E6FBF5; color:#059669;">Completed</span>
+                        {% elif a.assignment_status == 'overdue' %}
+                            <span class="badge" style="background:#FEE2E2; color:#DC2626;">Overdue</span>
+                        {% elif a.assignment_status == 'in_progress' %}
+                            <span class="badge" style="background:#FEF3C7; color:#D97706;">In Progress</span>
+                        {% else %}
+                            <span class="badge" style="background:#EEF2FF; color:#5D5FEF;">Assigned</span>
+                        {% endif %}
+                    </div>
+
+                    <h3 class="h5 fw-bold text-dark mb-1">{{ a.campaign_name }}</h3>
+                    <p class="small text-muted mb-3 flex-grow-1">{{ a.description or 'Mandatory awareness simulation training.' }}</p>
+
+                    <div class="p-3 rounded-3 mb-3 small" style="background: #F8FAFC; border: 1px solid #ECEFF6;">
+                        <div><strong>Target Module:</strong> {{ a.module_title }}</div>
+                        <div class="text-muted mt-1"><strong>Deadline:</strong> {{ a.deadline_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+                    </div>
+
+                    <div class="pt-2 border-top mt-auto">
+                        {% if a.assignment_status == 'completed' %}
+                            <a href="{{ url_for('modules.detail', slug=a.module_slug) }}" class="btn-pt-outline w-100">
+                                Review Module
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('campaigns.start_campaign', campaign_id=a.campaign_id) }}" class="btn-pt-primary w-100">
+                                Start Campaign Training &rarr;
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="pt-card p-5 text-center text-muted">
+                <div class="mx-auto mb-3" style="width: 56px; height: 56px; border-radius: 50%; background: #EEF2FF; color: #5D5FEF; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                    <i class="bi bi-flag"></i>
+                </div>
+                <h4 class="h5 fw-bold text-dark mb-1">No Active Campaigns</h4>
+                <p class="small mb-0">You are all caught up! Browse self-paced learning modules anytime.</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

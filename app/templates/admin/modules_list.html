@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Modules - PhishTrainer Admin{% endblock %}
+{% block page_title %}Manage Modules{% endblock %}
+{% block page_subtitle %}Create, edit, publish, or configure awareness training modules.{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="pt-metric-card h-100">
+            <div class="pt-metric-value">{{ counts.total }}</div>
+            <div class="pt-metric-label">Total Modules</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="pt-metric-card h-100">
+            <div class="pt-metric-value" style="color: #059669;">{{ counts.published }}</div>
+            <div class="pt-metric-label">Published Modules</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="pt-metric-card h-100">
+            <div class="pt-metric-value" style="color: #D97706;">{{ counts.draft }}</div>
+            <div class="pt-metric-label">Draft Modules</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="pt-metric-card h-100">
+            <div class="pt-metric-value" style="color: #64748B;">{{ counts.archived }}</div>
+            <div class="pt-metric-label">Archived Modules</div>
+        </div>
+    </div>
+</div>
+
+<div class="pt-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h3 class="h6 fw-bold text-dark mb-0">Module Directory</h3>
+        <a href="{{ url_for('modules.admin_create') }}" class="btn-pt-primary">
+            <i class="bi bi-plus-lg me-1"></i> Create Module
+        </a>
+    </div>
+
+    <form method="GET" action="{{ url_for('modules.admin_list') }}" class="mb-4">
+        <div class="row g-2">
+            <div class="col-md-5">
+                <input type="text" name="q" value="{{ search_query or '' }}" class="form-control-pt" placeholder="Search by title...">
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-control-pt">
+                    <option value="">All Statuses</option>
+                    {% for key, label in status_options %}
+                        <option value="{{ key }}" {% if status_filter == key %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn-pt-primary w-100">Filter</button>
+            </div>
+            <div class="col-md-2">
+                <a href="{{ url_for('modules.admin_list') }}" class="btn-pt-outline w-100">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Title</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Visibility</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mod in modules %}
+                <tr>
+                    <td>
+                        <div class="fw-bold text-dark small">{{ mod.title }}</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">{{ mod.slug }}</div>
+                    </td>
+                    <td>
+                        <span class="pt-badge-pill" style="font-size: 0.7rem;">{{ category_map.get(mod.fraud_category, mod.fraud_category) }}</span>
+                    </td>
+                    <td>
+                        {% if mod.visibility == 'public' %}
+                            <span class="badge" style="background:#E6FBF5; color:#059669;">Public</span>
+                        {% else %}
+                            <span class="badge" style="background:#EEF2FF; color:#5D5FEF;">Registered</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if mod.status == 'published' %}
+                            <span class="badge" style="background:#E6FBF5; color:#059669;">Published</span>
+                        {% elif mod.status == 'draft' %}
+                            <span class="badge" style="background:#FEF3C7; color:#D97706;">Draft</span>
+                        {% else %}
+                            <span class="badge" style="background:#F1F5F9; color:#64748B;">Archived</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <a href="{{ url_for('modules.detail', slug=mod.slug) }}" class="btn btn-sm btn-outline-secondary" title="Preview">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ url_for('quizzes.admin_module_questions', module_id=mod.module_id) }}" class="btn btn-sm btn-outline-primary" title="Questions">
+                                <i class="bi bi-patch-question"></i>
+                            </a>
+                            <a href="{{ url_for('modules.admin_edit', module_id=mod.module_id) }}" class="btn btn-sm btn-outline-dark" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

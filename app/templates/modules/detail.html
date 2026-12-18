@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}{{ module.title }} - PhishTrainer{% endblock %}
+{% block page_title %}{{ module.title }}{% endblock %}
+{% block page_subtitle %}Explore cybersecurity insights, key red flags, and video lessons.{% endblock %}
+
+{% if not session.get('user_id') %}
+    {% set layout_mode = 'public' %}
+{% endif %}
+
+{% block public_content %}
+<div class="container py-4">
+    <a href="{{ url_for('modules.catalog') }}" class="text-decoration-none small fw-semibold text-primary mb-3 d-inline-block">
+        &larr; Back to Learning Modules
+    </a>
+    {% include "modules/_detail_inner.html" %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('modules.catalog') }}" class="text-decoration-none small fw-semibold text-primary mb-3 d-inline-block">
+        &larr; Back to Learning Modules
+    </a>
+</div>
+{% include "modules/_detail_inner.html" %}
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - PhishTrainer Admin{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block page_subtitle %}Inspect registered learner accounts, completed modules, and account status.{% endblock %}
+
+{% block content %}
+<div class="pt-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="h6 fw-bold text-dark mb-0">All Registered Users ({{ users|length }})</h3>
+        <span class="small text-muted">Role-based access &amp; status control</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">User</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Modules Completed</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="avatar-circle" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                {{ u.name.split()[0][0]|upper }}{% if u.name.split()|length > 1 %}{{ u.name.split()[1][0]|upper }}{% endif %}
+                            </div>
+                            <span class="fw-semibold text-dark small">{{ u.name }}</span>
+                        </div>
+                    </td>
+                    <td class="small text-muted">{{ u.email }}</td>
+                    <td>
+                        {% if u.role == 'admin' %}
+                            <span class="badge" style="background:#EEF2FF; color:#5D5FEF;">Admin</span>
+                        {% else %}
+                            <span class="badge" style="background:#F1F5F9; color:#475569;">Learner</span>
+                        {% endif %}
+                    </td>
+                    <td class="small fw-semibold text-dark">{{ u.modules_completed }}</td>
+                    <td>
+                        {% if u.account_status == 'active' %}
+                            <span class="badge" style="background:#E6FBF5; color:#059669;">Active</span>
+                        {% else %}
+                            <span class="badge" style="background:#FEE2E2; color:#DC2626;">Disabled</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if u.role != 'admin' %}
+                            <form method="POST" action="{{ url_for('auth.admin_users') }}" class="d-inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="user_id" value="{{ u.user_id }}">
+                                {% if u.account_status == 'active' %}
+                                    <input type="hidden" name="status" value="disabled">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Disable this user account?')">
+                                        Disable
+                                    </button>
+                                {% else %}
+                                    <input type="hidden" name="status" value="active">
+                                    <button type="submit" class="btn btn-sm btn-outline-success">
+                                        Activate
+                                    </button>
+                                {% endif %}
+                            </form>
+                        {% else %}
+                            <span class="small text-muted">Protected</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

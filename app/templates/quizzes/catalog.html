@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Quizzes - PhishTrainer{% endblock %}
+{% block page_title %}Quizzes{% endblock %}
+{% block page_subtitle %}Evaluate your knowledge across phishing and fraud detection topics.{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    {% for q in quizzes %}
+    <div class="col-md-6 col-lg-4">
+        <div class="pt-card h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="pt-badge-pill">{{ category_map.get(q.fraud_category, 'General') }}</span>
+                {% if q.highest_score is not none %}
+                    <span class="badge" style="background: #E6FBF5; color: #059669; font-weight: 600;">Best: {{ q.highest_score|round|int }}%</span>
+                {% else %}
+                    <span class="badge" style="background: #F1F5F9; color: #64748B;">Not Taken</span>
+                {% endif %}
+            </div>
+
+            <h3 class="h5 fw-bold text-dark mb-2">{{ q.title }}</h3>
+            <p class="small text-muted mb-3 flex-grow-1">
+                {{ q.question_count }} multiple-choice questions testing practical red-flag recognition.
+            </p>
+
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto">
+                <span class="small text-muted">{{ q.attempts_count }} attempt(s)</span>
+                <a href="{{ url_for('quizzes.take_quiz', slug=q.slug) }}" class="btn-pt-primary">
+                    {% if q.attempts_count %}Retake Quiz{% else %}Start Quiz{% endif %}
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

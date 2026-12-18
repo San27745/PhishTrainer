@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Add New Quiz - PhishTrainer Admin{% endblock %}
+{% block page_title %}Add New Quiz{% endblock %}
+{% block page_subtitle %}Create a module assessment with at least 5 multiple-choice questions.{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="pt-card p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom flex-wrap gap-2">
+                <div>
+                    <h3 class="h5 fw-bold text-dark mb-1">Quiz Builder</h3>
+                    <p class="small text-muted mb-0">Minimum <strong>5 questions</strong> are required per quiz.</p>
+                </div>
+                <a href="{{ url_for('quizzes.admin_quizzes') }}" class="btn-pt-outline btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Quizzes
+                </a>
+            </div>
+
+            {% if errors %}
+                <div class="alert alert-danger rounded-3 mb-4" role="alert">
+                    <div class="fw-bold small mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i> Please fix the following errors:</div>
+                    <ul class="mb-0 small ps-3">
+                        {% for err in errors %}
+                            <li>{{ err }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('quizzes.admin_create_quiz') }}" id="createQuizForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-4">
+                    <label for="quizModuleSelect" class="form-label-pt">Select Learning Module <span class="text-danger">*</span></label>
+                    <select id="quizModuleSelect" name="module_id" class="form-control-pt" required>
+                        <option value="">Choose a learning module...</option>
+                        {% for mod in modules %}
+                            <option value="{{ mod.module_id }}" {% if selected_module_id|string == mod.module_id|string %}selected{% endif %}>
+                                {{ mod.title }} ({{ category_map.get(mod.fraud_category, mod.fraud_category) }} &bull; {{ mod.question_count }} existing Qs)
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="h6 fw-bold text-dark mb-0">
+                        Questions (<span id="quizQuestionCounter">{{ questions_draft|length }}</span>)
+                    </h4>
+                    <button type="button" id="addQuestionBlockBtn" class="btn-pt-outline btn-sm">
+                        <i class="bi bi-plus-lg me-1"></i> Add Another Question
+                    </button>
+                </div>
+
+                <div id="quizQuestionsContainer" class="d-flex flex-column gap-4 mb-4">
+                    {% for q in questions_draft %}
+                    <div class="p-4 rounded-4 border bg-light quiz-draft-block">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="fw-bold text-primary small question-index-label">Question {{ loop.index }}</span>
+                            {% if loop.index > 5 %}
+                                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 remove-question-btn">
+                                    <i class="bi bi-trash"></i> Remove
+                                </button>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary">Required (Min 5)</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label-pt">Question Text <span class="text-danger">*</span></label>
+                            <textarea name="question_text[]" rows="2" class="form-control-pt" required
+                                      placeholder="Enter scenario or awareness question...">{{ q.question_text or '' }}</textarea>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label-pt small">Option A <span class="text-danger">*</span></label>
+                                <input type="text" name="option_a[]" class="form-control-pt" value="{{ q.option_a or '' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-pt small">Option B <span class="text-danger">*</span></label>
+                                <input type="text" name="option_b[]" class="form-control-pt" value="{{ q.option_b or '' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-pt small">Option C <span class="text-danger">*</span></label>
+                                <input type="text" name="option_c[]" class="form-control-pt" value="{{ q.option_c or '' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-pt small">Option D <span class="text-danger">*</span></label>
+                                <input type="text" name="option_d[]" class="form-control-pt" value="{{ q.option_d or '' }}" required>
+                            </div>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label class="form-label-pt small">Correct Option <span class="text-danger">*</span></label>
+                                <select name="correct_option[]" class="form-control-pt" required>
+                                    <option value="A" {% if q.correct_option == 'A' %}selected{% endif %}>Option A</option>
+                                    <option value="B" {% if q.correct_option == 'B' %}selected{% endif %}>Option B</option>
+                                    <option value="C" {% if q.correct_option == 'C' %}selected{% endif %}>Option C</option>
+                                    <option value="D" {% if q.correct_option == 'D' %}selected{% endif %}>Option D</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label-pt small">Security Tip / Explanation</label>
+                                <input type="text" name="explanation[]" class="form-control-pt" value="{{ q.explanation or '' }}"
+                                       placeholder="Explain why the correct answer is safe...">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <a href="{{ url_for('quizzes.admin_quizzes') }}" class="btn-pt-outline">Cancel</a>
+                    <button type="submit" class="btn-pt-primary">
+                        <i class="bi bi-check-lg me-1"></i> Save Quiz Questions
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const container = document.getElementById("quizQuestionsContainer");
+    const addBtn = document.getElementById("addQuestionBlockBtn");
+    const counterEl = document.getElementById("quizQuestionCounter");
+
+    function renumberBlocks() {
+        const blocks = container.querySelectorAll(".quiz-draft-block");
+        counterEl.textContent = blocks.length;
+        blocks.forEach((blk, idx) => {
+            const lbl = blk.querySelector(".question-index-label");
+            if (lbl) lbl.textContent = `Question ${idx + 1}`;
+        });
+    }
+
+    container.addEventListener("click", (e) => {
+        const rmBtn = e.target.closest(".remove-question-btn");
+        if (!rmBtn) return;
+        const blocks = container.querySelectorAll(".quiz-draft-block");
+        if (blocks.length <= 5) return;
+        rmBtn.closest(".quiz-draft-block").remove();
+        renumberBlocks();
+    });
+
+    addBtn.addEventListener("click", () => {
+        const nextIdx = container.querySelectorAll(".quiz-draft-block").length + 1;
+        const wrapper = document.createElement("div");
+        wrapper.className = "p-4 rounded-4 border bg-light quiz-draft-block";
+        wrapper.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fw-bold text-primary small question-index-label">Question ${nextIdx}</span>
+                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 remove-question-btn">
+                    <i class="bi bi-trash"></i> Remove
+                </button>
+            </div>
+            <div class="mb-3">
+                <label class="form-label-pt">Question Text <span class="text-danger">*</span></label>
+                <textarea name="question_text[]" rows="2" class="form-control-pt" required placeholder="Enter scenario or awareness question..."></textarea>
+            </div>
+            <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label-pt small">Option A <span class="text-danger">*</span></label>
+                    <input type="text" name="option_a[]" class="form-control-pt" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label-pt small">Option B <span class="text-danger">*</span></label>
+                    <input type="text" name="option_b[]" class="form-control-pt" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label-pt small">Option C <span class="text-danger">*</span></label>
+                    <input type="text" name="option_c[]" class="form-control-pt" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label-pt small">Option D <span class="text-danger">*</span></label>
+                    <input type="text" name="option_d[]" class="form-control-pt" required>
+                </div>
+            </div>
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <label class="form-label-pt small">Correct Option <span class="text-danger">*</span></label>
+                    <select name="correct_option[]" class="form-control-pt" required>
+                        <option value="A">Option A</option>
+                        <option value="B">Option B</option>
+                        <option value="C">Option C</option>
+                        <option value="D">Option D</option>
+                    </select>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label-pt small">Security Tip / Explanation</label>
+                    <input type="text" name="explanation[]" class="form-control-pt" placeholder="Explain why the correct answer is safe...">
+                </div>
+            </div>
+        `;
+        container.appendChild(wrapper);
+        renumberBlocks();
+    });
+});
+</script>
+{% endblock %}
