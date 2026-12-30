@@ -20,6 +20,7 @@ from app.utils.modules import (
     extract_youtube_embed_url,
     get_youtube_thumbnail_url,
     get_module_subtitles,
+    calculate_module_progress_percent,
     validate_module_input,
     format_learning_content,
     log_audit,
@@ -106,6 +107,9 @@ def catalog():
                        lm.short_description, lm.youtube_url, lm.estimated_minutes,
                        lm.visibility, lm.created_at,
                        COALESCE(mp.progress_status, 'not_started') AS progress_status,
+                       COALESCE(mp.video_completed, 0) AS video_completed,
+                       COALESCE(mp.video_watched_seconds, 0) AS video_watched_seconds,
+                       COALESCE(mp.video_duration_seconds, 0) AS video_duration_seconds,
                        mp.started_at, mp.completed_at, mp.last_accessed_at
                 FROM learning_modules lm
                 LEFT JOIN module_progress mp
@@ -120,6 +124,9 @@ def catalog():
                        lm.short_description, lm.youtube_url, lm.estimated_minutes,
                        lm.visibility, lm.created_at,
                        'not_started' AS progress_status,
+                       0 AS video_completed,
+                       0 AS video_watched_seconds,
+                       0 AS video_duration_seconds,
                        NULL AS started_at, NULL AS completed_at, NULL AS last_accessed_at
                 FROM learning_modules lm
                 WHERE {where_sql}
@@ -128,6 +135,8 @@ def catalog():
             cursor.execute(sql, params)
 
         modules = cursor.fetchall()
+        for mod in modules:
+            mod["progress_percent"] = calculate_module_progress_percent(mod)
 
         if user_id and progress_filter in ("not_started", "in_progress", "completed"):
             modules = [m for m in modules if m["progress_status"] == progress_filter]
@@ -258,6 +267,8 @@ def detail(slug: str):
                 (user_id, module["module_id"]),
             )
             progress = cursor.fetchone()
+            if progress:
+                progress["progress_percent"] = calculate_module_progress_percent(progress)
 
         # Fetch up to 3 related published modules in the same category
         rel_visibility = "" if user_id else "AND visibility = 'public'"
@@ -438,10 +449,16 @@ def update_video_progress(slug: str):
                 f"You watched the full educational video and completed '{module['title']}'. Try the 5-question quiz to boost your score!",
                 notification_type="completion",
             )
+        progress_percent = calculate_module_progress_percent({
+            "progress_status": new_status,
+            "video_watched_seconds": new_watched,
+            "video_duration_seconds": new_duration,
+        })
         return jsonify({
             "ok": True,
             "video_completed": bool(video_completed),
             "progress_status": new_status,
+            "progress_percent": progress_percent,
             "watched_seconds": new_watched,
             "duration_seconds": new_duration,
         }), 200

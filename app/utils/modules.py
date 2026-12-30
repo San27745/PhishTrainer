@@ -125,6 +125,23 @@ def get_youtube_thumbnail_url(url: str):
     return None
 
 
+def calculate_module_progress_percent(progress_row) -> int:
+    """Compute integer completion percentage (0-100) from a module_progress record."""
+    if not progress_row:
+        return 0
+    status = progress_row.get("progress_status") or "not_started"
+    if status == "completed":
+        return 100
+    if status == "not_started":
+        return 0
+    watched = int(progress_row.get("video_watched_seconds") or 0)
+    duration = int(progress_row.get("video_duration_seconds") or 0)
+    if duration > 0 and watched > 0:
+        pct = round((watched / duration) * 100)
+        return max(1, min(99, pct))
+    return 0
+
+
 SIMPLE_MODULE_SUBTITLES = {
     "spotting-email-phishing-red-flags": {
         "en": [

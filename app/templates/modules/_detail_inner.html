@@ -3,11 +3,11 @@
         <span class="pt-badge-pill">BEGINNER LEVEL</span>
         {% if progress and progress.progress_status == 'completed' %}
             <span id="moduleProgressBadge" class="badge" style="background:#E6FBF5; color:#059669; font-size: 0.85rem; padding: 6px 14px;">
-                <i class="bi bi-check-circle-fill me-1"></i> Completed
+                <i class="bi bi-check-circle-fill me-1"></i> Completed &bull; 100%
             </span>
         {% elif progress and progress.progress_status == 'in_progress' %}
             <span id="moduleProgressBadge" class="badge" style="background:#FEF3C7; color:#D97706; font-size: 0.85rem; padding: 6px 14px;">
-                <i class="bi bi-hourglass-split me-1"></i> In Progress
+                <i class="bi bi-hourglass-split me-1"></i> In Progress &bull; {{ progress.progress_percent or 0 }}%
             </span>
         {% endif %}
     </div>
@@ -43,7 +43,10 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <h3 class="h6 fw-bold text-dark mb-0">Educational Video</h3>
-                {% if youtube_video_id and youtube_video_id_hindi %}
+                {% if module.estimated_minutes %}
+                    <span class="badge bg-light text-secondary border small">~{{ module.estimated_minutes }} min</span>
+                {% endif %}
+                {% if youtube_video_id %}
                     <div class="btn-group btn-group-sm" role="group" aria-label="Video Language">
                         <button type="button" id="langBtnEn"
                                 class="btn {% if preferred_language != 'hi' %}btn-primary{% else %}btn-outline-primary{% endif %} px-3"
@@ -65,29 +68,30 @@
                     </span>
                 {% else %}
                     <span id="ytWatchStatusBadge" class="badge bg-warning-subtle text-dark fw-semibold px-3 py-2">
-                        <i class="bi bi-lock-fill me-1"></i> Watch full video to complete module (No skip)
+                        <i class="bi bi-lock-fill me-1"></i> {{ progress.progress_percent if progress else 0 }}% watched (No skip)
                     </span>
                 {% endif %}
             {% endif %}
         </div>
 
         {% if embed_url and youtube_video_id %}
-            {% set active_lang = preferred_language if (preferred_language == 'hi' and youtube_video_id_hindi) else 'en' %}
-            {% set active_vid = youtube_video_id_hindi if active_lang == 'hi' else youtube_video_id %}
-            {% set active_thumb = thumbnail_url_hindi if active_lang == 'hi' else thumbnail_url %}
+            {% set active_lang = preferred_language if preferred_language in ('en', 'hi') else 'en' %}
+            {% set active_vid = youtube_video_id_hindi if (active_lang == 'hi' and youtube_video_id_hindi) else youtube_video_id %}
+            {% set active_thumb = thumbnail_url_hindi if (active_lang == 'hi' and thumbnail_url_hindi) else thumbnail_url %}
             <div id="moduleVideoShell"
                  class="pt-video-player-shell rounded-4 overflow-hidden border shadow-sm bg-dark"
                  data-embed-url="{{ embed_url }}"
                  data-video-id="{{ youtube_video_id }}"
-                 data-video-id-hi="{{ youtube_video_id_hindi or '' }}"
+                 data-video-id-hi="{{ youtube_video_id_hindi or youtube_video_id }}"
                  data-thumb-en="{{ thumbnail_url or '' }}"
-                 data-thumb-hi="{{ thumbnail_url_hindi or '' }}"
+                 data-thumb-hi="{{ thumbnail_url_hindi or thumbnail_url or '' }}"
                  data-active-lang="{{ active_lang }}"
                  data-progress-url="{{ url_for('modules.update_video_progress', slug=module.slug) }}"
                  data-csrf-token="{{ csrf_token() }}"
                  data-is-learner="{{ '1' if (session.get('user_id') and session.get('user_role') != 'admin') else '0' }}"
                  data-video-completed="{{ '1' if (progress and progress.video_completed) else '0' }}"
-                 data-watched-seconds="{{ progress.video_watched_seconds if progress else 0 }}">
+                 data-watched-seconds="{{ progress.video_watched_seconds if progress else 0 }}"
+                 data-duration-seconds="{{ progress.video_duration_seconds if progress else 0 }}">
                 <div class="ratio ratio-16x9 position-relative">
                     <div id="ytPlayerMount"></div>
                     <!-- Starting Image + Transparent Shield (blocks YouTube link redirects) -->
@@ -123,10 +127,13 @@
                             <button type="button" id="ytCcBtn" class="btn btn-sm btn-light fw-semibold" title="Toggle Subtitles (CC)">
                                 CC <span id="ytCcState">ON</span>
                             </button>
+                            <button type="button" id="ytVoiceGuideBtn" class="btn btn-sm btn-outline-light" title="Listen to key points in the selected language">
+                                <i class="bi bi-megaphone"></i> <span id="ytVoiceGuideLabel">Voice Guide</span>
+                            </button>
                             <span id="ytTimeLabel" class="small text-white-50 ms-1 font-monospace">00:00 / 00:00</span>
                         </div>
-                        <span class="small text-white-50">
-                            <i class="bi bi-shield-lock me-1"></i> Plays inline &bull; Subtitles enabled &bull; No skip
+                        <span id="ytLangActiveNote" class="small text-white-50">
+                            <i class="bi bi-translate me-1"></i> {{ 'हिन्दी (Hindi)' if active_lang == 'hi' else 'English' }} CC &bull; No skip
                         </span>
                     </div>
                 </div>

@@ -3,17 +3,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!shell) return;
 
     const videoIdEn = shell.getAttribute("data-video-id") || "";
-    const videoIdHi = shell.getAttribute("data-video-id-hi") || "";
+    const videoIdHi = shell.getAttribute("data-video-id-hi") || videoIdEn;
     const thumbEn = shell.getAttribute("data-thumb-en") || "";
-    const thumbHi = shell.getAttribute("data-thumb-hi") || "";
+    const thumbHi = shell.getAttribute("data-thumb-hi") || thumbEn;
     let activeLang = shell.getAttribute("data-active-lang") || "en";
-    if (activeLang === "hi" && !videoIdHi) activeLang = "en";
+    if (activeLang !== "hi") activeLang = "en";
 
     const progressUrl = shell.getAttribute("data-progress-url");
     const csrfToken = shell.getAttribute("data-csrf-token");
     const isLearner = shell.getAttribute("data-is-learner") === "1";
     const initialCompleted = shell.getAttribute("data-video-completed") === "1";
     const initialWatched = parseFloat(shell.getAttribute("data-watched-seconds") || "0") || 0;
+    const initialDuration = parseFloat(shell.getAttribute("data-duration-seconds") || "0") || 0;
 
     let currentVideoId = activeLang === "hi" ? videoIdHi : videoIdEn;
     if (!currentVideoId) return;
@@ -27,6 +28,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const muteBtn = document.getElementById("ytMuteBtn");
     const ccBtn = document.getElementById("ytCcBtn");
     const ccStateEl = document.getElementById("ytCcState");
+    const voiceGuideBtn = document.getElementById("ytVoiceGuideBtn");
+    const voiceGuideLabel = document.getElementById("ytVoiceGuideLabel");
+    const langActiveNote = document.getElementById("ytLangActiveNote");
     const progressTrack = document.getElementById("ytProgressTrack");
     const progressFill = document.getElementById("ytProgressFill");
     const watchedFill = document.getElementById("ytWatchedFill");
@@ -45,14 +49,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const subtitleListHi = document.getElementById("subtitleListHi");
 
     let player = null;
-    let duration = 0;
+    let duration = initialDuration;
     let maxWatched = initialWatched;
     let videoCompleted = initialCompleted;
     let subtitlesEnabled = true;
-    let hasStartedPlaying = false;
     let monitorTimer = null;
     let lastSyncedAt = 0;
     let warningTimeout = null;
+    let resumeSeekTarget = 0;
+    let resumeAutoPlay = false;
+    let voiceGuideActive = false;
+
+    if (voiceGuideBtn && !("speechSynthesis" in window)) {
+        voiceGuideBtn.classList.add("d-none");
+    }
 
     function formatTime(sec) {
         const s = Math.max(0, Math.floor(sec || 0));
@@ -85,6 +95,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (posterOverlay) posterOverlay.classList.remove("d-none");
     }
 
+    function getComputedPercent(maxPct) {
+        if (videoCompleted) return 100;
+        if (!duration || duration <= 0 || maxWatched <= 0) return 0;
+        return Math.min(99, Math.max(1, Math.round(maxPct)));
+    }
+
     function updateCompletionUI() {
         if (statusBadge) {
             statusBadge.className = "badge bg-success-subtle text-success fw-semibold px-3 py-2";
@@ -96,7 +112,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (moduleStatusBadge) {
             moduleStatusBadge.style.background = "#E6FBF5";
             moduleStatusBadge.style.color = "#059669";
-            moduleStatusBadge.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Completed';
+            moduleStatusBadge.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Completed &bull; 100%';
         }
         if (completeActionBtn) {
             completeActionBtn.disabled = false;
@@ -116,9 +132,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (watchedFill) watchedFill.style.width = `${maxPct}%`;
         if (timeLabel) timeLabel.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
 
+        const pctRound = getComputedPercent(maxPct);
         if (statusBadge && !videoCompleted) {
-            const pctRound = Math.min(99, Math.floor(maxPct));
             statusBadge.innerHTML = `<i class="bi bi-lock-fill me-1"></i> ${pctRound}% watched (No skip)`;
+        }
+        if (moduleStatusBadge && !videoCompleted) {
+            moduleStatusBadge.innerHTML = `<i class="bi bi-hourglass-split me-1"></i> In Progress &bull; ${pctRound}%`;
         }
     }
 
@@ -142,6 +161,8 @@ document.addEventListener("DOMContentLoaded", () => {
             if (data.video_completed) {
                 videoCompleted = true;
                 updateCompletionUI();
+            } else if (typeof data.progress_percent === "number" && moduleStatusBadge && !videoCompleted) {
+                moduleStatusBadge.innerHTML = `<i class="bi bi-hourglass-split me-1"></i> In Progress &bull; ${data.progress_percent}%`;
             }
         } catch (err) {
             // Silent fallback; next tick will retry
@@ -150,7 +171,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function setPlayingVisual(isPlaying) {
         if (isPlaying) {
-            hasStartedPlaying = true;
             hidePoster();
         }
         if (centerPlayBtn) {
@@ -176,7 +196,24 @@ document.addEventListener("DOMContentLoaded", () => {
             try {
                 if (subtitlesEnabled) {
                     player.loadModule("captions");
-                    player.setOption("captions", "track", { languageCode: activeLang });
+                    const tracks = typeof player.getOption === "function"
+                        ? player.getOption("captions", "tracklist")
+                        : null;
+                    if (Array.isArray(tracks) && tracks.length > 0) {
+                        const direct = tracks.find(
+                            (t) => t.languageCode && t.languageCode.toLowerCase().startsWith(activeLang)
+                        );
+                        if (direct) {
+                            player.setOption("captions", "track", { languageCode: direct.languageCode });
+                        } else {
+                            player.setOption("captions", "track", {
+                                languageCode: tracks[0].languageCode,
+                                translationLanguage: { languageCode: activeLang },
+                            });
+                        }
+                    } else {
+                        player.setOption("captions", "track", { languageCode: activeLang });
+                    }
                 } else {
                     player.unloadModule("captions");
                 }
@@ -186,13 +223,58 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function switchLanguage(newLang) {
-        if (newLang === activeLang) return;
-        if (newLang === "hi" && !videoIdHi) return;
+    function stopVoiceGuide() {
+        voiceGuideActive = false;
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+        }
+        if (voiceGuideBtn) {
+            voiceGuideBtn.className = "btn btn-sm btn-outline-light";
+        }
+        if (voiceGuideLabel) {
+            voiceGuideLabel.textContent = "Voice Guide";
+        }
+        if (player && typeof player.unMute === "function") {
+            player.unMute();
+            if (muteBtn) {
+                muteBtn.innerHTML = '<i class="bi bi-volume-up-fill"></i>';
+                muteBtn.title = "Mute";
+            }
+        }
+    }
 
-        activeLang = newLang;
-        currentVideoId = activeLang === "hi" ? videoIdHi : videoIdEn;
+    function startVoiceGuide() {
+        if (!("speechSynthesis" in window)) return;
+        const listEl = activeLang === "hi" ? subtitleListHi : subtitleListEn;
+        if (!listEl) return;
+        const lines = Array.from(listEl.querySelectorAll("li")).map((li) => li.textContent.trim()).filter(Boolean);
+        if (!lines.length) return;
 
+        window.speechSynthesis.cancel();
+        voiceGuideActive = true;
+        if (voiceGuideBtn) {
+            voiceGuideBtn.className = "btn btn-sm btn-info text-dark fw-semibold";
+        }
+        if (voiceGuideLabel) {
+            voiceGuideLabel.textContent = activeLang === "hi" ? "Stop Hindi Voice" : "Stop Voice";
+        }
+        if (player && typeof player.mute === "function") {
+            player.mute();
+            if (muteBtn) {
+                muteBtn.innerHTML = '<i class="bi bi-volume-mute-fill"></i>';
+                muteBtn.title = "Unmute";
+            }
+        }
+
+        const utterance = new SpeechSynthesisUtterance(lines.join(" "));
+        utterance.lang = activeLang === "hi" ? "hi-IN" : "en-IN";
+        utterance.rate = 0.96;
+        utterance.onend = () => stopVoiceGuide();
+        utterance.onerror = () => stopVoiceGuide();
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function updateLanguageChrome() {
         if (langBtnEn && langBtnHi) {
             langBtnEn.className = `btn ${activeLang === "en" ? "btn-primary" : "btn-outline-primary"} px-3`;
             langBtnHi.className = `btn ${activeLang === "hi" ? "btn-primary" : "btn-outline-primary"} px-3`;
@@ -200,23 +282,76 @@ document.addEventListener("DOMContentLoaded", () => {
         if (subtitleLangLabel) {
             subtitleLangLabel.textContent = activeLang === "hi" ? "हिन्दी (Hindi)" : "English";
         }
+        if (langActiveNote) {
+            const label = activeLang === "hi" ? "हिन्दी (Hindi)" : "English";
+            langActiveNote.innerHTML = `<i class="bi bi-translate me-1"></i> ${label} CC &bull; No skip`;
+        }
         if (subtitleListEn && subtitleListHi) {
             subtitleListEn.classList.toggle("d-none", activeLang === "hi");
             subtitleListHi.classList.toggle("d-none", activeLang !== "hi");
         }
+    }
+
+    function switchLanguage(newLang) {
+        if (newLang === activeLang) return;
+
+        const targetVideoId = newLang === "hi" ? videoIdHi : videoIdEn;
+        const isSameVideo = targetVideoId === currentVideoId;
+        const wasVoiceGuideOn = voiceGuideActive;
+        if (voiceGuideActive) stopVoiceGuide();
+
+        activeLang = newLang;
+        currentVideoId = targetVideoId;
+        updateLanguageChrome();
 
         stopMonitor();
-        hasStartedPlaying = false;
-        maxWatched = videoCompleted ? maxWatched : 0;
-        duration = 0;
-        if (progressFill) progressFill.style.width = "0%";
-        if (watchedFill) watchedFill.style.width = "0%";
-        if (timeLabel) timeLabel.textContent = "00:00 / 00:00";
-        setPlayingVisual(false);
-        showPosterForLang(activeLang);
 
-        if (player && typeof player.cueVideoById === "function") {
-            player.cueVideoById({ videoId: currentVideoId, startSeconds: 0 });
+        if (isSameVideo) {
+            const currentPos = (player && typeof player.getCurrentTime === "function")
+                ? (player.getCurrentTime() || 0)
+                : 0;
+            const YTState = window.YT ? window.YT.PlayerState : null;
+            resumeSeekTarget = currentPos;
+            resumeAutoPlay = Boolean(
+                player && YTState && typeof player.getPlayerState === "function" &&
+                player.getPlayerState() === YTState.PLAYING
+            );
+
+            if (resumeSeekTarget > 0 || resumeAutoPlay) {
+                hidePoster();
+            }
+
+            if (player && typeof player.destroy === "function") {
+                player.destroy();
+                player = null;
+            }
+            if (!document.getElementById("ytPlayerMount")) {
+                const mount = document.createElement("div");
+                mount.id = "ytPlayerMount";
+                const ratioBox = shell.querySelector(".ratio");
+                if (ratioBox) ratioBox.prepend(mount);
+            }
+            if (window.YT && typeof window.YT.Player === "function") {
+                initYTPlayer();
+            }
+        } else {
+            resumeSeekTarget = 0;
+            resumeAutoPlay = false;
+            maxWatched = videoCompleted ? maxWatched : 0;
+            duration = 0;
+            if (progressFill) progressFill.style.width = "0%";
+            if (watchedFill) watchedFill.style.width = "0%";
+            if (timeLabel) timeLabel.textContent = "00:00 / 00:00";
+            setPlayingVisual(false);
+            showPosterForLang(activeLang);
+
+            if (player && typeof player.cueVideoById === "function") {
+                player.cueVideoById({ videoId: currentVideoId, startSeconds: 0 });
+            }
+        }
+
+        if (wasVoiceGuideOn) {
+            startVoiceGuide();
         }
     }
 
@@ -316,6 +451,15 @@ document.addEventListener("DOMContentLoaded", () => {
             applySubtitlesState();
         });
     }
+    if (voiceGuideBtn) {
+        voiceGuideBtn.addEventListener("click", () => {
+            if (voiceGuideActive) {
+                stopVoiceGuide();
+            } else {
+                startVoiceGuide();
+            }
+        });
+    }
     if (progressTrack) {
         progressTrack.addEventListener("click", (e) => {
             if (!player || !duration) return;
@@ -332,6 +476,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function initYTPlayer() {
+        const startSec = Math.floor(resumeSeekTarget || 0);
         player = new window.YT.Player("ytPlayerMount", {
             videoId: currentVideoId,
             host: "https://www.youtube-nocookie.com",
@@ -345,6 +490,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 cc_load_policy: 1,
                 cc_lang_pref: activeLang,
                 hl: activeLang,
+                start: startSec > 0 ? startSec : undefined,
                 playsinline: 1,
                 origin: window.location.origin,
             },
@@ -355,8 +501,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (videoCompleted && duration > 0) {
                         maxWatched = Math.max(maxWatched, duration);
                     }
-                    updateProgressBar(0);
+                    const targetTime = resumeSeekTarget > 0 ? resumeSeekTarget : 0;
+                    if (targetTime > 0) {
+                        event.target.seekTo(targetTime, true);
+                    }
+                    updateProgressBar(targetTime);
                     applySubtitlesState();
+                    if (resumeAutoPlay) {
+                        hidePoster();
+                        event.target.playVideo();
+                    }
+                    resumeSeekTarget = 0;
+                    resumeAutoPlay = false;
                 },
                 onStateChange: (event) => {
                     const YTState = window.YT.PlayerState;
@@ -401,6 +557,12 @@ document.addEventListener("DOMContentLoaded", () => {
             },
         });
     }
+
+    window.addEventListener("beforeunload", () => {
+        if (voiceGuideActive && "speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+        }
+    });
 
     if (window.YT && typeof window.YT.Player === "function") {
         initYTPlayer();

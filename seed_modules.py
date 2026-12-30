@@ -11,12 +11,12 @@ STARTER_MODULES = [
         "title": "Spotting Email Phishing Red Flags",
         "slug": "spotting-email-phishing-red-flags",
         "fraud_category": "email_phishing",
-        "short_description": "Learn how to inspect sender domains, urgent pretexts, and deceptive hyperlinks before clicking.",
-        "estimated_minutes": 8,
+        "short_description": "Learn how to inspect sender domains, urgent pretexts, and deceptive hyperlinks with real email examples.",
+        "estimated_minutes": 7,
         "visibility": "public",
         "status": "published",
-        "youtube_url": "https://www.youtube.com/watch?v=cRgyKUzTRlA",
-        "youtube_url_hindi": "https://www.youtube.com/watch?v=Xcp1xndjLk4",
+        "youtube_url": "https://www.youtube.com/watch?v=vK0Vc7wRVEg",
+        "youtube_url_hindi": None,
         "learning_content": """## Why Email Phishing Works
 Attackers craft messages that look like trusted banks, cloud providers, or HR teams. Their goal is to trigger panic or curiosity so you act before verifying.
 
@@ -35,12 +35,12 @@ Attackers craft messages that look like trusted banks, cloud providers, or HR te
         "title": "Banking, UPI & Fake KYC Scam Defense",
         "slug": "banking-upi-kyc-fraud-defense",
         "fraud_category": "banking_fraud",
-        "short_description": "Recognize fraudulent KYC update alerts, fake payment collect requests, and screen-sharing traps.",
-        "estimated_minutes": 10,
+        "short_description": "Recognize fraudulent KYC update alerts, fake payment collect requests, and screen-sharing traps using real scam examples.",
+        "estimated_minutes": 7,
         "visibility": "public",
         "status": "published",
-        "youtube_url": "https://www.youtube.com/watch?v=Nq1eq2S9iRQ",
-        "youtube_url_hindi": "https://www.youtube.com/watch?v=DJkEZFY-VSA",
+        "youtube_url": "https://www.youtube.com/watch?v=-QTFntvA7Hs",
+        "youtube_url_hindi": None,
         "learning_content": """## How Banking & UPI Frauds Operate
 Scammers impersonate bank compliance officers or buyers on marketplaces. They claim your KYC has expired or send a UPI collect request disguised as a refund.
 
@@ -58,12 +58,12 @@ Scammers impersonate bank compliance officers or buyers on marketplaces. They cl
         "title": "SMS Smishing & Fake Reward Links",
         "slug": "sms-smishing-fake-alerts",
         "fraud_category": "sms_fraud",
-        "short_description": "Identify malicious shortened URLs in text messages claiming electricity disconnection, tax refunds, or prizes.",
+        "short_description": "Identify malicious SMS alerts like fake bank credit messages, electricity cutoffs, or prize links with practical examples.",
         "estimated_minutes": 6,
         "visibility": "public",
         "status": "published",
-        "youtube_url": "https://www.youtube.com/watch?v=e7N4ucCF5QM",
-        "youtube_url_hindi": "https://www.youtube.com/watch?v=YDzNw0zxAYc",
+        "youtube_url": "https://www.youtube.com/watch?v=fDPZkAdqN_E",
+        "youtube_url_hindi": None,
         "learning_content": """## What Is Smishing?
 Smishing combines SMS and phishing. Because text messages feel personal and concise, people often tap links without checking the domain.
 
@@ -81,12 +81,12 @@ Smishing combines SMS and phishing. Because text messages feel personal and conc
         "title": "QR Code (Quishing) Scam Awareness",
         "slug": "qr-code-quishing-scam-awareness",
         "fraud_category": "qr_code_fraud",
-        "short_description": "Understand how tampered physical and digital QR codes redirect victims to credential stealers or payment traps.",
-        "estimated_minutes": 7,
+        "short_description": "Understand how tampered physical and digital QR codes redirect victims to credential stealers or payment traps with everyday examples.",
+        "estimated_minutes": 5,
         "visibility": "public",
         "status": "published",
-        "youtube_url": "https://www.youtube.com/watch?v=UqUXCQRnemk",
-        "youtube_url_hindi": "https://www.youtube.com/watch?v=JL3deLEaIsU",
+        "youtube_url": "https://www.youtube.com/watch?v=kGTB4z113QI",
+        "youtube_url_hindi": None,
         "learning_content": """## Why QR Codes Pose Hidden Risks
 Humans cannot read a QR code's destination with the naked eye. Attackers abuse this by pasting fake stickers over parking meters or sending QR codes in emails to bypass link scanners.
 
@@ -104,12 +104,12 @@ Humans cannot read a QR code's destination with the naked eye. Attackers abuse t
         "title": "Delivery & Courier Tracking Scams",
         "slug": "delivery-courier-tracking-scams",
         "fraud_category": "delivery_fraud",
-        "short_description": "Spot fake missed-delivery alerts asking for address re-confirmation fees or malicious APK downloads.",
+        "short_description": "Spot fake missed-delivery alerts asking for address re-confirmation fees or malicious APK downloads step by step.",
         "estimated_minutes": 6,
         "visibility": "public",
         "status": "published",
-        "youtube_url": "https://www.youtube.com/watch?v=qQ0ACON8D6U",
-        "youtube_url_hindi": "https://www.youtube.com/watch?v=0DaITBOFMNs",
+        "youtube_url": "https://www.youtube.com/watch?v=5yFth7Cq-ro",
+        "youtube_url_hindi": None,
         "learning_content": """## Anatomy of a Delivery Scam
 Scammers send mass notifications about a "held parcel" or "incomplete address", hoping you happen to be waiting on an online order.
 
@@ -126,12 +126,12 @@ Scammers send mass notifications about a "held parcel" or "incomplete address", 
         "title": "Phone Call Vishing & Authority Impersonation",
         "slug": "phone-call-vishing-impersonation",
         "fraud_category": "phone_call_fraud",
-        "short_description": "Defend against high-pressure voice scams impersonating IT helpdesks, law enforcement, or bank fraud teams.",
-        "estimated_minutes": 9,
+        "short_description": "Defend against high-pressure voice scams impersonating IT helpdesks, law enforcement, or bank fraud teams using real scam scenarios.",
+        "estimated_minutes": 6,
         "visibility": "registered",
         "status": "published",
-        "youtube_url": "https://www.youtube.com/watch?v=-XQ5GrpWiqk",
-        "youtube_url_hindi": "https://www.youtube.com/watch?v=7l3agOh6hgI",
+        "youtube_url": "https://www.youtube.com/watch?v=ySlUUI7VELE",
+        "youtube_url_hindi": None,
         "learning_content": """## Understanding Vishing (Voice Phishing)
 Fraudsters use caller ID spoofing and urgent scripts—claiming an unauthorized transaction, legal warrant, or urgent IT security patch—to keep you on the line and override your judgment.
 
@@ -148,12 +148,12 @@ Fraudsters use caller ID spoofing and urgent scripts—claiming an unauthorized 
         "title": "Social Media Account Takeover & Impersonation",
         "slug": "social-media-account-takeover",
         "fraud_category": "social_media_fraud",
-        "short_description": "Learn how scammers hijack accounts to scam friends and family with urgent distress messages and fake investment tips.",
-        "estimated_minutes": 8,
+        "short_description": "Learn how scammers hijack social accounts with real examples of impersonation, giveaway traps, and recovery scams.",
+        "estimated_minutes": 7,
         "visibility": "public",
         "status": "published",
-        "youtube_url": "https://www.youtube.com/watch?v=iyyT9pARDlM",
-        "youtube_url_hindi": "https://www.youtube.com/watch?v=cJAGwvgL0MI",
+        "youtube_url": "https://www.youtube.com/watch?v=XF3FAnDhArU",
+        "youtube_url_hindi": None,
         "learning_content": """## How Account Takeover Happens
 Attackers compromise social accounts using credential stuffing, fake copyright warning DMs, or by tricking you into sending an SMS recovery code.
 
@@ -171,12 +171,12 @@ Attackers compromise social accounts using credential stuffing, fake copyright w
         "title": "Spear Phishing & Business Email Compromise (BEC)",
         "slug": "spear-phishing-and-bec-defense",
         "fraud_category": "email_phishing",
-        "short_description": "Recognize highly targeted phishing aimed at managers, finance teams, and students using personal context.",
-        "estimated_minutes": 11,
+        "short_description": "Recognize highly targeted phishing aimed at managers, finance teams, and students using real BEC attack examples.",
+        "estimated_minutes": 6,
         "visibility": "registered",
         "status": "published",
-        "youtube_url": "https://www.youtube.com/watch?v=Hvth2-eGLR0",
-        "youtube_url_hindi": "https://www.youtube.com/watch?v=ObNNRJhkND4",
+        "youtube_url": "https://www.youtube.com/watch?v=qkq23fx8WE4",
+        "youtube_url_hindi": None,
         "learning_content": """## What Makes Spear Phishing Dangerous
 Unlike spray-and-pray spam, spear phishing uses OSINT (Open Source Intelligence) gathered from LinkedIn, social media, or company websites to tailor plausible requests.
 
@@ -193,12 +193,12 @@ Unlike spray-and-pray spam, spear phishing uses OSINT (Open Source Intelligence)
         "title": "Work-From-Home & Fake Job Offer Scams",
         "slug": "fake-job-offers-work-from-home-scams",
         "fraud_category": "other",
-        "short_description": "Protect yourself from deceptive part-time job offers on WhatsApp or Telegram involving task scams and prepaid tasks.",
+        "short_description": "Protect yourself from deceptive part-time job offers on WhatsApp or Telegram involving task scams and prepaid tasks with real case studies.",
         "estimated_minutes": 7,
         "visibility": "public",
         "status": "published",
-        "youtube_url": "https://www.youtube.com/watch?v=Izq9uGiVUuI",
-        "youtube_url_hindi": "https://www.youtube.com/watch?v=Wby34oBJFH4",
+        "youtube_url": "https://www.youtube.com/watch?v=NZW-Ai05dlg",
+        "youtube_url_hindi": None,
         "learning_content": """## The Anatomy of Job Offer Scams
 Scammers contact job seekers and students via WhatsApp, Telegram, or LinkedIn offering flexible part-time work like "liking YouTube videos" or "reviewing hotels".
 
@@ -215,12 +215,12 @@ Scammers contact job seekers and students via WhatsApp, Telegram, or LinkedIn of
         "title": "Remote Access Trojan & Fake Support Scams",
         "slug": "remote-access-fake-tech-support",
         "fraud_category": "other",
-        "short_description": "Identify full-screen browser lockups and fake virus warnings designed to trick you into granting remote desktop control.",
-        "estimated_minutes": 8,
+        "short_description": "Identify screen-sharing traps and fake support calls designed to trick you into granting remote control with AnyDesk or TeamViewer.",
+        "estimated_minutes": 7,
         "visibility": "registered",
         "status": "published",
-        "youtube_url": "https://www.youtube.com/watch?v=yHuPpTS4eMg",
-        "youtube_url_hindi": "https://www.youtube.com/watch?v=JFBH0rZoBSc",
+        "youtube_url": "https://www.youtube.com/watch?v=hM4aqukdQQ4",
+        "youtube_url_hindi": None,
         "learning_content": """## Browser Lockups & Fake Security Alerts
 A malicious webpage pops up in full-screen with loud siren audio, claiming your PC is infected with trojans and displaying a toll-free support number.
 
@@ -241,27 +241,34 @@ def seed_starter_modules():
     cursor = connection.cursor(dictionary=True)
 
     inserted = 0
-    skipped = 0
+    updated = 0
 
     try:
         for mod in STARTER_MODULES:
             cursor.execute(
-                "SELECT module_id, youtube_url, youtube_url_hindi FROM learning_modules WHERE slug = %s",
+                "SELECT module_id FROM learning_modules WHERE slug = %s",
                 (mod["slug"],),
             )
             existing = cursor.fetchone()
             if existing:
-                if not existing.get("youtube_url") and mod.get("youtube_url"):
-                    cursor.execute(
-                        "UPDATE learning_modules SET youtube_url = %s WHERE module_id = %s",
-                        (mod["youtube_url"], existing["module_id"]),
-                    )
-                if not existing.get("youtube_url_hindi") and mod.get("youtube_url_hindi"):
-                    cursor.execute(
-                        "UPDATE learning_modules SET youtube_url_hindi = %s WHERE module_id = %s",
-                        (mod["youtube_url_hindi"], existing["module_id"]),
-                    )
-                skipped += 1
+                cursor.execute(
+                    """
+                    UPDATE learning_modules
+                    SET short_description = %s,
+                        youtube_url = %s,
+                        youtube_url_hindi = %s,
+                        estimated_minutes = %s
+                    WHERE module_id = %s
+                    """,
+                    (
+                        mod["short_description"],
+                        mod["youtube_url"],
+                        mod.get("youtube_url_hindi"),
+                        mod["estimated_minutes"],
+                        existing["module_id"],
+                    ),
+                )
+                updated += 1
                 continue
 
             cursor.execute(
@@ -287,7 +294,7 @@ def seed_starter_modules():
             inserted += 1
 
         connection.commit()
-        print(f"Seed complete: {inserted} inserted, {skipped} already existed.")
+        print(f"Seed complete: {inserted} inserted, {updated} updated.")
     finally:
         cursor.close()
         connection.close()

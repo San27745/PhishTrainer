@@ -40,7 +40,7 @@
                     {% if mp.progress_status == 'completed' %}
                         <span class="badge" style="background:#E6FBF5; color:#059669; font-size: 0.75rem;">100% Complete</span>
                     {% elif mp.progress_status == 'in_progress' %}
-                        <span class="badge" style="background:#FEF3C7; color:#D97706; font-size: 0.75rem;">In Progress</span>
+                        <span class="badge" style="background:#FEF3C7; color:#D97706; font-size: 0.75rem;">In Progress &bull; {{ mp.progress_percent }}%</span>
                     {% else %}
                         <span class="badge" style="background:#F1F5F9; color:#64748B; font-size: 0.75rem;">Not Started</span>
                     {% endif %}

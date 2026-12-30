@@ -7,6 +7,7 @@ from app.db import get_db_connection
 from app.utils.modules import (
     slugify,
     extract_youtube_embed_url,
+    calculate_module_progress_percent,
     validate_module_input,
     format_learning_content,
 )
@@ -34,6 +35,9 @@ assert not valid and len(errs) >= 4
 escaped_html = str(format_learning_content("## Safe Title\n<script>alert(1)</script>\n- Point <one>"))
 assert "<script>" not in escaped_html
 assert "&lt;script&gt;alert(1)&lt;/script&gt;" in escaped_html
+assert calculate_module_progress_percent(None) == 0
+assert calculate_module_progress_percent({"progress_status": "in_progress", "video_watched_seconds": 90, "video_duration_seconds": 180}) == 50
+assert calculate_module_progress_percent({"progress_status": "completed", "video_watched_seconds": 180, "video_duration_seconds": 180}) == 100
 print("Module helper & XSS safety assertions passed!")
 
 # Setup temporary learner and admin test accounts
@@ -100,9 +104,13 @@ try:
         resp = client.get("/modules/spotting-email-phishing-red-flags")
         assert resp.status_code == 200
         assert b"In Progress" in resp.data
+        assert b"0%" in resp.data
         assert b"ytPosterImg" in resp.data
+        assert b"langBtnEn" in resp.data
         assert b"langBtnHi" in resp.data
         assert b"ytCcBtn" in resp.data
+        assert b'data-video-id="vK0Vc7wRVEg"' in resp.data
+        assert b'data-video-id-hi="vK0Vc7wRVEg"' in resp.data
 
         with app.app_context():
             conn = get_db_connection()
@@ -131,19 +139,32 @@ try:
         assert resp_blocked.status_code == 200
         assert b"watch the full educational video" in resp_blocked.data
 
-        # Premature video-progress completion (skipped) does NOT mark completed
+        # Premature video-progress completion (skipped) does NOT mark completed, but records %
         vp_skip = client.post(
             "/modules/spotting-email-phishing-red-flags/video-progress",
-            json={"watched_seconds": 5, "duration_seconds": 120, "completed": True},
+            json={"watched_seconds": 60, "duration_seconds": 120, "completed": True},
         )
-        assert vp_skip.status_code == 200 and vp_skip.get_json()["video_completed"] is False
+        vp_skip_json = vp_skip.get_json()
+        assert vp_skip.status_code == 200 and vp_skip_json["video_completed"] is False
+        assert vp_skip_json["progress_percent"] == 50
 
-        # Full video watch marks video_completed and module completed
+        # Detail view and catalog show 50% in the In Progress tag
+        resp_mid = client.get("/modules/spotting-email-phishing-red-flags")
+        assert resp_mid.status_code == 200
+        assert b"In Progress" in resp_mid.data and b"50%" in resp_mid.data
+
+        resp_cat_mid = client.get("/modules")
+        assert resp_cat_mid.status_code == 200
+        assert b"50%" in resp_cat_mid.data
+
+        # Full video watch marks video_completed and module completed (100%)
         vp_done = client.post(
             "/modules/spotting-email-phishing-red-flags/video-progress",
             json={"watched_seconds": 120, "duration_seconds": 120, "completed": True},
         )
-        assert vp_done.status_code == 200 and vp_done.get_json()["video_completed"] is True
+        vp_done_json = vp_done.get_json()
+        assert vp_done.status_code == 200 and vp_done_json["video_completed"] is True
+        assert vp_done_json["progress_percent"] == 100
 
         resp = client.get("/modules/spotting-email-phishing-red-flags")
         assert resp.status_code == 200

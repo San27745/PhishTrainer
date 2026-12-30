@@ -34,15 +34,28 @@
                         {% endif %}
                     </div>
                     {% if mod.progress_status == 'completed' %}
-                        <span class="badge" style="background:#E6FBF5; color:#059669;">Completed</span>
+                        <span class="badge" style="background:#E6FBF5; color:#059669;">Completed &bull; 100%</span>
                     {% elif mod.progress_status == 'in_progress' %}
-                        <span class="badge" style="background:#FEF3C7; color:#D97706;">In Progress</span>
+                        <span class="badge" style="background:#FEF3C7; color:#D97706;">In Progress &bull; {{ mod.progress_percent or 0 }}%</span>
+                    {% elif session.get('user_id') and session.get('user_role') != 'admin' %}
+                        <span class="badge" style="background:#F1F5F9; color:#64748B;">0%</span>
                     {% elif not session.get('user_id') %}
                         <span class="pt-badge-free">FREE</span>
                     {% endif %}
                 </div>
                 <h3 class="pt-module-title">{{ mod.title }}</h3>
                 <p class="pt-module-desc">{{ mod.short_description or 'Recognize fraud patterns and practice defensive cybersecurity habits safely.' }}</p>
+                {% if session.get('user_id') and session.get('user_role') != 'admin' %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.75rem;">
+                        <span class="text-muted fw-semibold">Progress</span>
+                        <span class="fw-bold {% if mod.progress_percent == 100 %}text-success{% elif mod.progress_percent %}text-warning-emphasis{% else %}text-muted{% endif %}">{{ mod.progress_percent or 0 }}%</span>
+                    </div>
+                    <div class="pt-progress-track" style="height: 6px;">
+                        <div class="pt-progress-fill" style="width: {{ mod.progress_percent or 0 }}%;"></div>
+                    </div>
+                </div>
+                {% endif %}
                 <a href="{{ url_for('modules.detail', slug=mod.slug) }}" class="btn-pt-primary w-100 mt-auto">
                     View Module
                 </a>

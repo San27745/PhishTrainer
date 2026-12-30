@@ -82,19 +82,19 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label for="youtube_url" class="form-label-pt">English YouTube Video URL (optional)</label>
+                        <label for="youtube_url" class="form-label-pt">YouTube Video URL (optional)</label>
                         <input type="url" id="youtube_url" name="youtube_url" class="form-control-pt" maxlength="500"
                                value="{{ form_data.get('youtube_url') or '' }}"
                                placeholder="https://www.youtube.com/watch?v=...">
-                        <div class="small text-muted mt-1">Supports standard youtube.com/watch, youtu.be, or shorts URLs.</div>
+                        <div class="small text-muted mt-1">Recommended: example-based 5–7 minute video. Supports English &amp; Hindi language/caption switching on the same video.</div>
                     </div>
 
                     <div class="col-md-6">
-                        <label for="youtube_url_hindi" class="form-label-pt">Hindi YouTube Video URL (optional)</label>
+                        <label for="youtube_url_hindi" class="form-label-pt">Alternate Hindi YouTube URL (optional)</label>
                         <input type="url" id="youtube_url_hindi" name="youtube_url_hindi" class="form-control-pt" maxlength="500"
                                value="{{ form_data.get('youtube_url_hindi') or '' }}"
-                               placeholder="https://www.youtube.com/watch?v=...">
-                        <div class="small text-muted mt-1">Optional Hindi-language walkthrough video for learners.</div>
+                               placeholder="Leave blank to use the same video">
+                        <div class="small text-muted mt-1">Leave blank so learners switch language on the same video without losing progress.</div>
                     </div>
 
                     <div class="col-12">

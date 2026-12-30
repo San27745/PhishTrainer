@@ -20,7 +20,11 @@ from app.utils.mailer import (
     send_email_sync,
     record_in_app_notification,
 )
-from app.utils.modules import FRAUD_CATEGORY_MAP, FRAUD_CATEGORY_BADGES
+from app.utils.modules import (
+    FRAUD_CATEGORY_MAP,
+    FRAUD_CATEGORY_BADGES,
+    calculate_module_progress_percent,
+)
 
 logger = logging.getLogger("phishtrainer.auth")
 auth_bp = Blueprint("auth", __name__)
@@ -820,22 +824,21 @@ def my_progress():
         cursor.execute("""
             SELECT lm.module_id, lm.title, lm.fraud_category,
                    COALESCE(mp.progress_status, 'not_started') AS progress_status,
-                   CASE 
-                       WHEN mp.progress_status = 'completed' THEN 100
-                       WHEN mp.progress_status = 'in_progress' THEN 60
-                       ELSE 0
-                   END AS progress_percent
+                   COALESCE(mp.video_watched_seconds, 0) AS video_watched_seconds,
+                   COALESCE(mp.video_duration_seconds, 0) AS video_duration_seconds
             FROM learning_modules lm
             LEFT JOIN module_progress mp ON mp.module_id = lm.module_id AND mp.user_id = %s
             WHERE lm.status = 'published'
             ORDER BY lm.module_id ASC
         """, (user_id,))
         modules_progress = cursor.fetchall()
+        for mp in modules_progress:
+            mp["progress_percent"] = calculate_module_progress_percent(mp)
 
         stats = {
             "total": total,
             "completed": completed,
-            "percent": percent or 68,
+            "percent": percent,
             "avg_quiz_score": avg_score
         }
 
